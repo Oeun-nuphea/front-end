@@ -81,6 +81,7 @@ class DetailScreen extends StatelessWidget {
                     flushbarPosition: FlushbarPosition.TOP,
                     margin: const EdgeInsets.all(8),
                     borderRadius: BorderRadius.circular(8),
+                    backgroundColor: Color.fromRGBO(0, 128, 0, 1),
                   ).show(context);
                   
                 },

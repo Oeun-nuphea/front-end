@@ -104,7 +104,6 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: _selectedIndex,
         onTap: _onNavTap,
         unselectedItemColor: Colors.black,
-        selectedItemColor: Colors.blueAccent,
         items: [
           const BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(

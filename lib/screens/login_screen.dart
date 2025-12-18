@@ -4,6 +4,7 @@ import '../providers/auth_provider.dart';
 import 'home_screen.dart';
 import 'signup_screen.dart';
 import 'package:another_flushbar/flushbar.dart'; // <-- add this
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -42,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Sign In',
+                  'Sign Inxx',
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
@@ -108,12 +109,26 @@ class _LoginScreenState extends State<LoginScreen> {
                               );
                             } else {
                               Flushbar(
-                                message: 'Login failed',
+                                messageText: Text(
+                                  'Login failed',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                  ),
+                                  textAlign:
+                                      TextAlign.center, // center the text
+                                ),
                                 duration: const Duration(seconds: 2),
                                 flushbarPosition:
                                     FlushbarPosition.TOP, // top of screen
                                 margin: const EdgeInsets.all(8),
                                 borderRadius: BorderRadius.circular(8),
+                                backgroundColor: Color.fromRGBO(
+                                  255,
+                                  0,
+                                  0,
+                                  0.8,
+                                ), // red with 80% opacity
                               ).show(context);
                             }
                           },

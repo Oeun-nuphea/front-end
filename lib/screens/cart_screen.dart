@@ -44,6 +44,7 @@ class CartScreen extends StatelessWidget {
                                 flushbarPosition: FlushbarPosition.TOP,
                                 margin: const EdgeInsets.all(8),
                                 borderRadius: BorderRadius.circular(8),
+                                backgroundColor: Color.fromRGBO(255, 0, 0, 1),
                               ).show(context);
                             },
                           ),
@@ -54,7 +55,7 @@ class CartScreen extends StatelessWidget {
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
                   color: Colors.grey[200],
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
