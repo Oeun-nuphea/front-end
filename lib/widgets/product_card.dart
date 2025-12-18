@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/products.dart';
+import '../providers/favorite_provider.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -9,6 +11,8 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final favProvider = Provider.of<FavoriteProvider>(context);
+
     return GestureDetector(
       onTap: onTap,
       child: Card(
@@ -16,7 +20,29 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Image.network(product.image, height: 100, fit: BoxFit.contain),
+            Stack(
+              children: [
+                Image.network(
+                  product.image,
+                  height: 100,
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                ),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: IconButton(
+                    icon: Icon(
+                      product.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: product.isFavorite ? Colors.red : Colors.grey,
+                    ),
+                    onPressed: () {
+                      favProvider.toggleFavorite(product);
+                    },
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             Text(
               product.title,

@@ -35,22 +35,25 @@ store/
 ├── lib/
 │   ├── main.dart
 │   ├── models/
-│   │   └── products.dart
+│   │   └── products.dart         <-- already has `isFavorite`
 │   ├── providers/
 │   │   ├── auth_provider.dart
-│   │   └── cart_provider.dart
+│   │   ├── cart_provider.dart
+│   │   └── favorite_provider.dart  <-- NEW
 │   ├── services/
 │   │   ├── auth_service.dart
 │   │   ├── khqr_service.dart
 │   │   └── api_service.dart
 │   ├── screens/
-│   │   ├── home_screen.dart
+│   │   ├── home_screen.dart       <-- UPDATED with favorite tab
 │   │   ├── detail_screen.dart
 │   │   ├── cart_screen.dart
 │   │   ├── login_screen.dart
 │   │   ├── signup_screen.dart
-│   │   └── profile_screen.dart
+│   │   ├── profile_screen.dart
+│   │   └── favorites_screen.dart  <-- NEW
 │   ├── widgets/
-│   │   └── product_card.dart
+│   │   └── product_card.dart      <-- UPDATED with favorite button
 ├── pubspec.yaml
 └── README.md
+

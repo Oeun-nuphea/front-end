@@ -4,6 +4,7 @@ class Product {
   final String description;
   final double price;
   final String image;
+  bool isFavorite; // new property
 
   Product({
     required this.id,
@@ -11,6 +12,7 @@ class Product {
     required this.description,
     required this.price,
     required this.image,
+    this.isFavorite = false, // default false
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class Product {
       description: json['description'],
       price: (json['price'] as num).toDouble(),
       image: json['image'],
+      isFavorite: false, // default false
     );
   }
 }
