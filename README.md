@@ -21,3 +21,34 @@ flutter pub get
 
 # Run project
 flutter run
+
+
+store/
+├── android/
+├── ios/
+├── web/
+├── linux/
+├── macos/
+├── windows/
+├── assets/
+│   └── logo.png
+├── lib/
+│   ├── main.dart
+│   ├── models/
+│   │   └── products.dart
+│   ├── providers/
+│   │   ├── auth_provider.dart
+│   │   └── cart_provider.dart
+│   ├── services/
+│   │   └── api_service.dart
+│   ├── screens/
+│   │   ├── home_screen.dart
+│   │   ├── detail_screen.dart
+│   │   ├── cart_screen.dart
+│   │   ├── login_screen.dart
+│   │   ├── signup_screen.dart
+│   │   └── profile_screen.dart
+│   ├── widgets/
+│   │   └── product_card.dart
+├── pubspec.yaml
+└── README.md
