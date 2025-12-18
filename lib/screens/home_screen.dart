@@ -6,6 +6,7 @@ import '../widgets/product_card.dart';
 import '../providers/cart_provider.dart';
 import 'detail_screen.dart';
 import 'cart_screen.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -35,7 +36,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final cartProvider = Provider.of<CartProvider>(context);
 
     return Scaffold(
-      appBar: AppBar(title: Image.asset('assets/logo.png', height: 32)),
+      appBar: AppBar(
+        title: const SizedBox(),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: SvgPicture.asset(
+              'assets/logo.svg',
+              height: 44,
+            ),
+            ),
+        ],
+      ),
 
       body: loading
           ? const Center(child: CircularProgressIndicator())

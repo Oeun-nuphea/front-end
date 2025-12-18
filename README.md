@@ -40,6 +40,8 @@ store/
 │   │   ├── auth_provider.dart
 │   │   └── cart_provider.dart
 │   ├── services/
+│   │   ├── auth_service.dart
+│   │   ├── khqr_service.dart
 │   │   └── api_service.dart
 │   ├── screens/
 │   │   ├── home_screen.dart
