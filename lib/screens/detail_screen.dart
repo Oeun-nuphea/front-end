@@ -44,7 +44,10 @@ class DetailScreen extends StatelessWidget {
                     ),
                     child: Text(
                       '${cartProvider.cartItems.length}',
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -61,7 +64,8 @@ class DetailScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               product.title,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -69,7 +73,10 @@ class DetailScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 20, color: Colors.green),
             ),
             const SizedBox(height: 16),
-            Text(product.description, style: const TextStyle(fontSize: 16)),
+            Text(
+              product.description,
+              style: const TextStyle(fontSize: 16),
+            ),
             const SizedBox(height: 24),
             Center(
               child: ElevatedButton.icon(
@@ -81,16 +88,19 @@ class DetailScreen extends StatelessWidget {
                     flushbarPosition: FlushbarPosition.TOP,
                     margin: const EdgeInsets.all(8),
                     borderRadius: BorderRadius.circular(8),
-                    backgroundColor: Color.fromRGBO(0, 128, 0, 1),
+                    backgroundColor: Colors.green.shade700,
                   ).show(context);
-                  
                 },
                 icon: const Icon(Icons.add_shopping_cart),
                 label: const Text('Add to Cart'),
                 style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  foregroundColor: Colors.white,
+                  elevation: 4,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
+                      horizontal: 44, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   textStyle: const TextStyle(fontSize: 18),
                 ),

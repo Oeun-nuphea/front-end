@@ -43,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Sign Inxx',
+                  'Sign In',
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
