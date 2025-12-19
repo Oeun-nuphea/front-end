@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // Add this
+import 'package:cloud_firestore/cloud_firestore.dart'; // Add this
 import '../models/products.dart';
-import '../providers/cart_provider.dart';
+import '../services/cart_service.dart'; // Import your new service
 import 'cart_screen.dart';
 import 'package:another_flushbar/flushbar.dart';
 
@@ -11,10 +12,10 @@ class DetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cartProvider = Provider.of<CartProvider>(context);
+    // Get current user ID for the cart badge
+    final String? uid = FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
-      // 1. Updated Background to Artisanal Light Grey
       backgroundColor: const Color(0xFFF8F8F5),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -33,22 +34,32 @@ class DetailScreen extends StatelessWidget {
                   icon: const Icon(Icons.shopping_bag_outlined, color: Color(0xFF0F172A)),
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen())),
                 ),
-                if (cartProvider.cartItems.isNotEmpty)
-                  Positioned(
-                    right: 8,
-                    top: 10,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF0F172A), // Dark dot instead of red for "premium" feel
-                        shape: BoxShape.circle,
+                // 1. Updated Badge: Now listens to Firestore instead of Provider
+                StreamBuilder<QuerySnapshot>(
+                  stream: FirebaseFirestore.instance
+                      .collection('carts')
+                      .where('userId', isEqualTo: uid)
+                      .snapshots(),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData || snapshot.data!.docs.isEmpty) return const SizedBox();
+                    
+                    return Positioned(
+                      right: 8,
+                      top: 10,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF0F172A),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${snapshot.data!.docs.length}',
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                        ),
                       ),
-                      child: Text(
-                        '${cartProvider.cartItems.length}',
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -58,13 +69,12 @@ class DetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 2. IMAGE SECTION WITH MATTE BACKGROUND
             Container(
               width: double.infinity,
               height: 350,
               margin: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFFF2F2F2), // Light matte grey
+                color: const Color(0xFFF2F2F2),
                 borderRadius: BorderRadius.circular(32),
               ),
               child: Hero(
@@ -75,13 +85,11 @@ class DetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 3. TITLE & PRICE
                   Text(
                     product.title,
                     style: const TextStyle(
@@ -97,12 +105,10 @@ class DetailScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 22, 
                       fontWeight: FontWeight.w600, 
-                      color: Color(0xFF64748B) // Slate 500
+                      color: Color(0xFF64748B)
                     ),
                   ),
                   const SizedBox(height: 24),
-                  
-                  // DESCRIPTION
                   const Text(
                     "Description",
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
@@ -118,12 +124,12 @@ class DetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
 
-                  // 4. NEON YELLOW ADD TO CART BUTTON
+                  // 2. Updated Add to Cart Logic
                   Container(
                     height: 65,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F425), // Primary Neon Yellow
+                      color: const Color(0xFFF4F425),
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
@@ -137,16 +143,20 @@ class DetailScreen extends StatelessWidget {
                       color: Colors.transparent,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(20),
-                        onTap: () {
-                          cartProvider.addToCart(product);
-                          Flushbar(
-                            message: 'Added to your bag',
-                            duration: const Duration(seconds: 2),
-                            flushbarPosition: FlushbarPosition.TOP,
-                            margin: const EdgeInsets.all(20),
-                            borderRadius: BorderRadius.circular(15),
-                            backgroundColor: const Color(0xFF0F172A), // Dark snackbar
-                          ).show(context);
+                        onTap: () async {
+                          // 3. Save to Firestore using your Service
+                          await CartService().addToCart(product);
+                          
+                          if (context.mounted) {
+                            Flushbar(
+                              message: 'Added to your bag',
+                              duration: const Duration(seconds: 2),
+                              flushbarPosition: FlushbarPosition.TOP,
+                              margin: const EdgeInsets.all(20),
+                              borderRadius: BorderRadius.circular(15),
+                              backgroundColor: const Color(0xFF0F172A),
+                            ).show(context);
+                          }
                         },
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,

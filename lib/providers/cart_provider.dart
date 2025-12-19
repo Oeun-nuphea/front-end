@@ -1,62 +1,77 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/products.dart';
 
 class CartProvider extends ChangeNotifier {
-  final List<Product> _cartItems = [];
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  List<Product> get cartItems => _cartItems;
+  // 1. ADD TO CART / INCREASE QUANTITY
+  Future<void> addToCart(Product product) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
 
-  // Add product to cart (increase quantity if already exists)
-  void addToCart(Product product) {
-    final index = _cartItems.indexWhere((p) => p.id == product.id);
-    if (index >= 0) {
-      _cartItems[index].quantity += 1;
+    final cartRef = _db.collection('carts');
+    
+    final existingDoc = await cartRef
+        .where('userId', isEqualTo: user.uid)
+        .where('productId', isEqualTo: product.id)
+        .limit(1)
+        .get();
+
+    if (existingDoc.docs.isNotEmpty) {
+      final docId = existingDoc.docs.first.id;
+      await cartRef.doc(docId).update({
+        'quantity': FieldValue.increment(1),
+      });
     } else {
-      product.quantity = 1;
-      _cartItems.add(product);
+      await cartRef.add({
+        'userId': user.uid,
+        'productId': product.id,
+        'title': product.title,
+        'price': product.price,
+        'image': product.image,
+        'quantity': 1,
+        'createdAt': Timestamp.now(),
+      });
     }
     notifyListeners();
   }
 
-  // Remove product completely from cart
-  void removeFromCart(Product product) {
-    _cartItems.removeWhere((p) => p.id == product.id);
+  // 2. UPDATE QUANTITY (Used for + and - buttons in Cart Screen)
+  Future<void> updateQuantity(String docId, int newQuantity) async {
+    if (newQuantity <= 0) {
+      await removeFromCart(docId);
+    } else {
+      await _db.collection('carts').doc(docId).update({
+        'quantity': newQuantity,
+      });
+    }
     notifyListeners();
   }
 
-  // Increase quantity for a product
-  void increaseQuantity(Product product) {
-    final index = _cartItems.indexWhere((p) => p.id == product.id);
-    if (index >= 0) {
-      _cartItems[index].quantity += 1;
-      notifyListeners();
-    }
+  // 3. REMOVE ITEM COMPLETELY
+  Future<void> removeFromCart(String docId) async {
+    await _db.collection('carts').doc(docId).delete();
+    notifyListeners();
   }
 
-  // Decrease quantity for a product (remove if quantity becomes 0)
-  // Decrease quantity for a product (STOP at 1)
-  void decreaseQuantity(Product product) {
-    final index = _cartItems.indexWhere((p) => p.id == product.id);
-    if (index >= 0) {
-      // Only decrease if it's greater than 1
-      if (_cartItems[index].quantity > 1) {
-        _cartItems[index].quantity -= 1;
-        notifyListeners();
-      }
-      // Do nothing if quantity is 1 (user must use trash icon)
+  // 4. CLEAR ENTIRE CART (Call this after a successful checkout)
+  Future<void> clearCart() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final batch = _db.batch();
+    final snapshots = await _db
+        .collection('carts')
+        .where('userId', isEqualTo: user.uid)
+        .get();
+
+    for (var doc in snapshots.docs) {
+      batch.delete(doc.reference);
     }
-  }
-
-  // Total items count (optional)
-  int get totalItems => _cartItems.fold(0, (sum, item) => sum + item.quantity);
-
-  // Total price considering quantity
-  double get totalPrice =>
-      _cartItems.fold(0, (sum, item) => sum + item.price * item.quantity);
-
-  // Clear cart completely
-  void clearCart() {
-    _cartItems.clear();
+    await batch.commit();
     notifyListeners();
   }
 }

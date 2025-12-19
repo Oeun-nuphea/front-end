@@ -32,15 +32,19 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // LOGO OR ICON SECTION
-                const Icon(Icons.shopping_bag_rounded, size: 64, color: Color(0xFF0F172A)),
+                const Icon(
+                  Icons.shopping_bag_rounded,
+                  size: 64,
+                  color: Color(0xFF0F172A),
+                ),
                 const SizedBox(height: 32),
-                
+
                 // 2. TYPOGRAPHY
                 const Text(
                   'Sign In',
                   style: TextStyle(
-                    fontSize: 32, 
-                    fontWeight: FontWeight.w800, 
+                    fontSize: 32,
+                    fontWeight: FontWeight.w800,
                     color: Color(0xFF0F172A),
                     letterSpacing: -1,
                   ),
@@ -67,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   icon: Icons.lock_outline,
                   isPassword: true,
                 ),
-                
+
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerRight,
@@ -75,7 +79,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {},
                     child: const Text(
                       'Forgot Password?',
-                      style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: Color(0xFF0F172A),
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -107,7 +114,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (success) {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(builder: (_) => const HomeScreen()),
+                                MaterialPageRoute(
+                                  builder: (_) => const HomeScreen(),
+                                ),
                               );
                             } else {
                               _showErrorSnackbar(context);
@@ -116,29 +125,40 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: loading
                         ? const CircularProgressIndicator(color: Colors.black)
                         : const Text(
-                            'Sign In', 
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)
+                            'Sign In',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                   ),
                 ),
 
                 const SizedBox(height: 24),
-                
+
                 // SIGNUP LINK
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text("Don't have an account?", style: TextStyle(color: Color(0xFF64748B))),
+                    const Text(
+                      "Don't have an account?",
+                      style: TextStyle(color: Color(0xFF64748B)),
+                    ),
                     TextButton(
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const SignupScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SignupScreen(),
+                          ),
                         );
                       },
                       child: const Text(
                         'Create account',
-                        style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: Color(0xFF0F172A),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -161,25 +181,38 @@ class _LoginScreenState extends State<LoginScreen> {
     return TextField(
       controller: controller,
       obscureText: isPassword,
+      // Change cursor color to match your theme
+      cursorColor: const Color.fromARGB(255, 42, 42, 15),
       decoration: InputDecoration(
         hintText: hint,
         prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 20),
         filled: true,
         fillColor: Colors.white,
         hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
-        contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 20,
+          horizontal: 20,
         ),
+        // 1. DEFAULT BORDER (Slightly visible)
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFF1F5F9), width: 1),
+          borderSide: const BorderSide(color: Color(0x14FFFF00), width: 1.5),
         ),
+        // 2. FOCUS BORDER (When user clicks/touches it)
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFF0F172A), width: 1.5),
+        ),
+        // 3. ERROR BORDER (Optional)
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Colors.red, width: 1),
+        ),
+        // This ensures the box is visible on hover for Web
+        hoverColor: const Color(0xFFF1F5F9), 
       ),
     );
   }
-
   void _showErrorSnackbar(BuildContext context) {
     Flushbar(
       messageText: const Text(

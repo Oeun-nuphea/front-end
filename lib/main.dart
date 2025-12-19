@@ -27,11 +27,9 @@ class AppColors {
 void main() async {
   // Required for Firebase & standard Flutter initialization
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Connect to Firebase
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(
     DevicePreview(
@@ -40,10 +38,12 @@ void main() async {
         providers: [
           // Authentication State
           ChangeNotifierProvider(create: (_) => AuthProvider()),
-          
+
           // Product Catalog (Fetched immediately on startup)
-          ChangeNotifierProvider(create: (_) => ProductProvider()..loadProducts()),
-          
+          ChangeNotifierProvider(
+            create: (_) => ProductProvider()..loadProducts(),
+          ),
+
           // User Interaction Providers
           ChangeNotifierProvider(create: (_) => CartProvider()),
           ChangeNotifierProvider(create: (_) => FavoriteProvider()),
@@ -67,15 +67,15 @@ class MyApp extends StatelessWidget {
           useInheritedMediaQuery: true,
           locale: DevicePreview.locale(context),
           builder: DevicePreview.appBuilder,
-          
+
           debugShowCheckedModeBanner: false,
           title: 'Artisanal Shop',
-          
+
           // --- GLOBAL THEME CONFIGURATION ---
           theme: ThemeData(
             useMaterial3: true,
             scaffoldBackgroundColor: AppColors.backgroundLight,
-            
+
             colorScheme: ColorScheme.fromSeed(
               seedColor: AppColors.primary,
               primary: AppColors.primary,
@@ -87,24 +87,33 @@ class MyApp extends StatelessWidget {
             inputDecorationTheme: InputDecorationTheme(
               filled: true,
               fillColor: AppColors.surfaceLight,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 16,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(999),
                 borderSide: BorderSide.none,
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(999),
-                borderSide: const BorderSide(color: Color(0xFFF1F5F9), width: 1),
+                borderSide: const BorderSide(
+                  color: Color(0xFFF1F5F9),
+                  width: 1,
+                ),
               ),
-              hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              hintStyle: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 14,
+              ),
             ),
 
             // Typography
             textTheme: const TextTheme(
               displayLarge: TextStyle(
-                color: AppColors.textMain, 
-                fontWeight: FontWeight.w800, 
-                letterSpacing: -1.5
+                color: AppColors.textMain,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1.5,
               ),
               bodyMedium: TextStyle(color: AppColors.textMain),
             ),
@@ -123,11 +132,24 @@ class MyApp extends StatelessWidget {
               iconTheme: IconThemeData(color: AppColors.textMain, size: 24),
             ),
           ),
-          
+
           // --- AUTH-BASED ROUTING ---
           // If authProvider.loggedIn is true, go to Home. Otherwise, go to Login.
+          // --- AUTH-BASED ROUTING ---
           home: authProvider.loggedIn
-              ? const HomeScreen()
+              ? Builder(
+                  builder: (context) {
+                    // Trigger the fetch once the user is confirmed logged in
+                    // Use Future.microtask to avoid calling notifyListeners during build
+                    Future.microtask(
+                      () => Provider.of<FavoriteProvider>(
+                        context,
+                        listen: false,
+                      ).fetchFavorites(),
+                    );
+                    return const HomeScreen();
+                  },
+                )
               : const LoginScreen(),
         );
       },

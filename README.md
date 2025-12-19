@@ -63,5 +63,7 @@ store/
 └── README.md
 
 oeunnuphea@gmail.com
+xxx@gmail.com
+a@gmail.com
 !123Phea
 flutter run -d chrome

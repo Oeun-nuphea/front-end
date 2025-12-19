@@ -10,6 +10,8 @@ import 'detail_screen.dart';
 import 'cart_screen.dart';
 import 'profile_screen.dart';
 import 'favorites_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,8 +35,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadInitialData() async {
     try {
       // Fetch user favorites from Firebase immediately
-      Future.microtask(() =>
-          Provider.of<FavoriteProvider>(context, listen: false).fetchFavorites());
+      Future.microtask(
+        () => Provider.of<FavoriteProvider>(
+          context,
+          listen: false,
+        ).fetchFavorites(),
+      );
 
       // Fetch product catalog from Firestore
       final data = await ApiService().fetchProducts();
@@ -58,16 +64,22 @@ class _HomeScreenState extends State<HomeScreen> {
     // Navigation logic based on index
     switch (index) {
       case 1:
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()))
-            .then((_) => setState(() => _selectedIndex = 0));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const CartScreen()),
+        ).then((_) => setState(() => _selectedIndex = 0));
         break;
       case 2:
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const FavoritesScreen()))
-            .then((_) => setState(() => _selectedIndex = 0));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const FavoritesScreen()),
+        ).then((_) => setState(() => _selectedIndex = 0));
         break;
       case 3:
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()))
-            .then((_) => setState(() => _selectedIndex = 0));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ProfileScreen()),
+        ).then((_) => setState(() => _selectedIndex = 0));
         break;
     }
   }
@@ -80,7 +92,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8F5), // Artisanal Light Grey
       body: loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0F172A)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF0F172A)),
+            )
           : SafeArea(
               child: CustomScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -92,25 +106,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Icon(Icons.notes_rounded, size: 28, color: Color(0xFF0F172A)),
-                              Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
-                                ),
-                                child: const CircleAvatar(
-                                  radius: 20,
-                                  backgroundImage: NetworkImage("https://i.pravatar.cc/150"),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
+                         const SizedBox(height: 24),
                           const Text(
-                            "Discover",
+                            "Scam shop",
                             style: TextStyle(
                               fontSize: 34,
                               fontWeight: FontWeight.w800,
@@ -126,16 +124,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   // --- 2. SEARCH BAR ---
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                       child: TextField(
                         decoration: InputDecoration(
                           hintText: "Search for furniture...",
                           hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B)),
-                          suffixIcon: const Icon(Icons.tune_rounded, color: Color(0xFF0F172A)),
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            color: Color(0xFF64748B),
+                          ),
+                          suffixIcon: const Icon(
+                            Icons.tune_rounded,
+                            color: Color(0xFF0F172A),
+                          ),
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 16,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(20),
                             borderSide: BorderSide.none,
@@ -148,10 +157,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   // --- 3. PRODUCT GRID ---
                   products.isEmpty
                       ? const SliverFillRemaining(
-                          child: Center(child: Text("No products found in Firestore.")),
+                          child: Center(
+                            child: Text("No products found in Firestore."),
+                          ),
                         )
                       : SliverPadding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 20,
+                          ),
                           sliver: SliverMasonryGrid.count(
                             crossAxisCount: 2,
                             mainAxisSpacing: 24,
@@ -160,14 +174,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               final product = products[index];
                               // OFFSET STAGGER LOGIC
                               return Padding(
-                                padding: EdgeInsets.only(top: index.isOdd ? 45.0 : 0.0),
+                                padding: EdgeInsets.only(
+                                  top: index.isOdd ? 45.0 : 0.0,
+                                ),
                                 child: ProductCard(
                                   product: product,
                                   onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => DetailScreen(product: product),
+                                        builder: (_) =>
+                                            DetailScreen(product: product),
                                       ),
                                     );
                                   },
@@ -181,17 +198,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-      
+
       // --- 4. BOTTOM NAVIGATION BAR ---
       bottomNavigationBar: _buildBottomNav(cartProvider, favProvider),
     );
   }
 
   Widget _buildBottomNav(CartProvider cart, FavoriteProvider fav) {
+    final String? uid = FirebaseAuth.instance.currentUser?.uid;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.black.withOpacity(0.05), width: 1)),
+        border: Border(
+          top: BorderSide(color: Colors.black.withOpacity(0.05), width: 1),
+        ),
       ),
       child: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
@@ -200,26 +221,44 @@ class _HomeScreenState extends State<HomeScreen> {
         showSelectedLabels: false,
         showUnselectedLabels: false,
         backgroundColor: Colors.white,
-        unselectedItemColor: const Color(0xFF94A3B8), // Slate 400
-        selectedItemColor: const Color(0xFF0F172A),   // Slate 900
+        unselectedItemColor: const Color(0xFF94A3B8),
+        selectedItemColor: const Color(0xFF0F172A),
         elevation: 0,
         items: [
           const BottomNavigationBarItem(
             icon: Icon(Icons.home_filled),
             label: 'Home',
           ),
-          _buildNavItem(
-            icon: Icons.shopping_bag_outlined, 
-            count: cart.cartItems.length, 
-            badgeColor: const Color(0xFFF4F425), // Neon Yellow
-            label: 'Cart'
+
+          // --- CART BADGE WITH FIREBASE ---
+          BottomNavigationBarItem(
+            icon: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('carts')
+                  .where('userId', isEqualTo: uid)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                int count = snapshot.hasData ? snapshot.data!.docs.length : 0;
+                return _navIconWithBadge(
+                  Icons.shopping_bag_outlined,
+                  count,
+                  const Color(0xFFF4F425),
+                );
+              },
+            ),
+            label: 'Cart',
           ),
-          _buildNavItem(
-            icon: Icons.favorite_outline, 
-            count: fav.favorites.length, 
-            badgeColor: const Color(0xFF0F172A), // Slate 900
-            label: 'Favs'
+
+          // --- FAVORITES BADGE ---
+          BottomNavigationBarItem(
+            icon: _navIconWithBadge(
+              Icons.favorite_outline,
+              fav.favorites.length,
+              const Color(0xFF0F172A),
+            ),
+            label: 'Favs',
           ),
+
           const BottomNavigationBarItem(
             icon: Icon(Icons.person_2_outlined),
             label: 'Profile',
@@ -229,11 +268,45 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Helper to keep the code clean
+  Widget _navIconWithBadge(IconData icon, int count, Color badgeColor) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(icon),
+        if (count > 0)
+          Positioned(
+            right: -4,
+            top: -4,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: badgeColor,
+                shape: BoxShape.circle,
+              ),
+              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+              child: Text(
+                '$count',
+                style: TextStyle(
+                  color: badgeColor == const Color(0xFFF4F425)
+                      ? Colors.black
+                      : Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   BottomNavigationBarItem _buildNavItem({
-    required IconData icon, 
-    required int count, 
-    required Color badgeColor, 
-    required String label
+    required IconData icon,
+    required int count,
+    required Color badgeColor,
+    required String label,
   }) {
     return BottomNavigationBarItem(
       icon: Stack(
@@ -246,12 +319,17 @@ class _HomeScreenState extends State<HomeScreen> {
               top: -4,
               child: Container(
                 padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(color: badgeColor, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: badgeColor,
+                  shape: BoxShape.circle,
+                ),
                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                 child: Text(
                   '$count',
                   style: TextStyle(
-                    color: badgeColor == const Color(0xFFF4F425) ? Colors.black : Colors.white,
+                    color: badgeColor == const Color(0xFFF4F425)
+                        ? Colors.black
+                        : Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -265,4 +343,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-

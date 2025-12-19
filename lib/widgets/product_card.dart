@@ -12,23 +12,27 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // We listen to the FavoriteProvider to rebuild when a heart is clicked
     final favProvider = Provider.of<FavoriteProvider>(context);
     final cartProvider = Provider.of<CartProvider>(context, listen: false);
+
+    // Check if THIS specific product is in the user's favorites list
+    final bool isProductFavorited = favProvider.isFavorite(product);
 
     return GestureDetector(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. IMAGE CONTAINER (The Rounded Box)
+          // 1. IMAGE CONTAINER
           Stack(
-            clipBehavior: Clip.none, // Allows the add button to pop out slightly
+            clipBehavior: Clip.none, 
             children: [
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F2F2), // Light matte grey
-                  borderRadius: BorderRadius.circular(28), // Very round
+                  color: const Color(0xFFF2F2F2), 
+                  borderRadius: BorderRadius.circular(28),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
@@ -37,29 +41,14 @@ class ProductCard extends StatelessWidget {
                     child: Image.network(
                       product.image,
                       fit: BoxFit.contain,
-                      height: 160, // Adjust based on your grid height
+                      height: 160,
+                      // Handle potential web image errors
+                      errorBuilder: (context, error, stackTrace) => 
+                        const Icon(Icons.broken_image, size: 50, color: Colors.grey),
                     ),
                   ),
                 ),
               ),
-
-              // // "New" or Discount Tag
-              // if (product.isNew) // Assuming you have an isNew property
-              //   Positioned(
-              //     top: 12,
-              //     left: 12,
-              //     child: Container(
-              //       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              //       decoration: BoxDecoration(
-              //         color: const Color(0xFFE2F463), // Lime Green tag
-              //         borderRadius: BorderRadius.circular(12),
-              //       ),
-              //       child: const Text(
-              //         'New',
-              //         style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-              //       ),
-              //     ),
-              //   ),
 
               // Floating Favorite Circle
               Positioned(
@@ -71,24 +60,35 @@ class ProductCard extends StatelessWidget {
                     radius: 18,
                     backgroundColor: Colors.white.withOpacity(0.9),
                     child: Icon(
-                      product.isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: Colors.black,
+                      // UPDATED: Use the provider's state, not the model's state
+                      isProductFavorited ? Icons.favorite : Icons.favorite_border,
+                      color: isProductFavorited ? Colors.red : Colors.black,
                       size: 18,
                     ),
                   ),
                 ),
               ),
 
-              // Floating Add Button (Neon Yellow)
+              // Floating Add Button
               Positioned(
-                bottom: -8, // Slightly offset from the container
+                bottom: -8,
                 right: 8,
                 child: GestureDetector(
-                  onTap: () => cartProvider.addToCart(product),
+                  onTap: () {
+                    cartProvider.addToCart(product);
+                    // Optional: Show a small snackbar when added
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("${product.title} added to cart"),
+                        duration: const Duration(seconds: 1),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF4F425), // Your Primary Neon Yellow
+                      color: Color(0xFFF4F425),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))
@@ -101,7 +101,7 @@ class ProductCard extends StatelessWidget {
             ],
           ),
 
-          // 2. TEXT DETAILS (Outside the box)
+          // 2. TEXT DETAILS
           Padding(
             padding: const EdgeInsets.only(top: 16, left: 4),
             child: Column(
@@ -109,10 +109,12 @@ class ProductCard extends StatelessWidget {
               children: [
                 Text(
                   product.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A), // text-slate-900
+                    color: Color(0xFF0F172A),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -120,7 +122,7 @@ class ProductCard extends StatelessWidget {
                   '\$${product.price.toStringAsFixed(2)}',
                   style: const TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF64748B), // text-slate-500
+                    color: Color(0xFF64748B),
                     fontWeight: FontWeight.w500,
                   ),
                 ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 
@@ -7,15 +9,9 @@ class CheckoutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cartProvider = Provider.of<CartProvider>(context);
-
-    double subtotal = cartProvider.totalPrice;
-    double taxRate = 0.08;
-    double taxAmount = subtotal * taxRate;
-    double totalToPay = subtotal + taxAmount;
+    final String? uid = FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
-      // 1. Updated Background to Artisanal Light Grey
       backgroundColor: const Color(0xFFF8F8F5),
       appBar: AppBar(
         title: const Text(
@@ -31,63 +27,95 @@ class CheckoutScreen extends StatelessWidget {
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      body: StreamBuilder<QuerySnapshot>(
+        // Fetch real-time data from Firebase for this user
+        stream: FirebaseFirestore.instance
+            .collection('carts')
+            .where('userId', isEqualTo: uid)
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text("No items to checkout"));
+          }
+
+          final cartDocs = snapshot.data!.docs;
+          
+          // Calculate Totals
+          double subtotal = 0;
+          for (var doc in cartDocs) {
+            final data = doc.data() as Map<String, dynamic>;
+            subtotal += (data['price'] ?? 0) * (data['quantity'] ?? 1);
+          }
+          
+          double taxAmount = subtotal * 0.08;
+          double totalToPay = subtotal + taxAmount;
+
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "Review Order",
-                        style: TextStyle(
-                          fontSize: 22, 
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A)
-                        ),
-                      ),
-                      // 2. Updated Badge to use Primary Neon Yellow
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF4F425), // Neon Yellow
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          "${cartProvider.cartItems.length} Items",
-                          style: const TextStyle(
-                            color: Color(0xFF0F172A), 
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            "Review Order",
+                            style: TextStyle(
+                              fontSize: 22, 
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF0F172A)
+                            ),
                           ),
-                        ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF4F425),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              "${cartDocs.length} Items",
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A), 
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 24),
+                      // Map the Firebase documents to UI items
+                      ...cartDocs.map((doc) {
+                        final data = doc.data() as Map<String, dynamic>;
+                        return _buildModernOrderItem(data);
+                      }).toList(),
+                      const SizedBox(height: 20),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  ...cartProvider.cartItems.map((item) => _buildModernOrderItem(item)).toList(),
-                  const SizedBox(height: 20),
-                ],
+                ),
               ),
-            ),
-          ),
-          _buildAttractiveSummary(subtotal, taxAmount, totalToPay, context),
-        ],
+              _buildAttractiveSummary(subtotal, taxAmount, totalToPay, context),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildModernOrderItem(item) {
+  Widget _buildModernOrderItem(Map<String, dynamic> item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24), // Large radius to match HTML
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.04),
@@ -102,14 +130,14 @@ class CheckoutScreen extends StatelessWidget {
             height: 80,
             width: 80,
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F2F2), // Light matte grey for images
+              color: const Color(0xFFF2F2F2),
               borderRadius: BorderRadius.circular(16),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: Image.network(item.image, fit: BoxFit.contain),
+                child: Image.network(item['image'] ?? '', fit: BoxFit.contain),
               ),
             ),
           ),
@@ -119,7 +147,7 @@ class CheckoutScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.title,
+                  item['title'] ?? 'Product',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold, 
                     fontSize: 16,
@@ -130,14 +158,14 @@ class CheckoutScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "Qty: ${item.quantity}",
+                  "Qty: ${item['quantity']}",
                   style: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
                 ),
               ],
             ),
           ),
           Text(
-            "\$${(item.price * item.quantity).toStringAsFixed(2)}",
+            "\$${((item['price'] ?? 0) * (item['quantity'] ?? 1)).toStringAsFixed(2)}",
             style: const TextStyle(
               fontWeight: FontWeight.w800, 
               fontSize: 17,
@@ -171,7 +199,7 @@ class CheckoutScreen extends StatelessWidget {
           _summaryRow("Shipping", "FREE", isGreen: true),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: Divider(color: Color(0xFFF1F5F9), thickness: 2), // Slate 100 divider
+            child: Divider(color: Color(0xFFF1F5F9), thickness: 2),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -182,25 +210,44 @@ class CheckoutScreen extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 28, 
                   fontWeight: FontWeight.w900, 
-                  color: Color(0xFF0F172A) // Changed from orange to Slate 900
+                  color: Color(0xFF0F172A)
                 ),
               ),
             ],
           ),
           const SizedBox(height: 30),
-          // 3. Updated Confirm Order Button to Primary Neon Yellow
           SizedBox(
             width: double.infinity,
             height: 64,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF4F425), // Neon Yellow
-                foregroundColor: Colors.black, // High contrast text
+                backgroundColor: const Color(0xFFF4F425),
+                foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 elevation: 0,
               ),
-              onPressed: () {
-                // Success logic
+              onPressed: () async {
+                // CLEAR THE CART IN FIREBASE AFTER ORDER
+                await Provider.of<CartProvider>(context, listen: false).clearCart();
+                
+                if (context.mounted) {
+                  showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text("Success!"),
+                      content: const Text("Your order has been placed."),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(context); // Close dialog
+                            Navigator.pop(context); // Go back to Home
+                          }, 
+                          child: const Text("OK")
+                        )
+                      ],
+                    )
+                  );
+                }
               },
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,

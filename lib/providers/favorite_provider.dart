@@ -62,4 +62,10 @@ class FavoriteProvider with ChangeNotifier {
   bool isFavorite(Product product) {
     return _favorites.any((item) => item.id == product.id);
   }
+
+  // ADD THIS HERE
+  void clearFavorites() {
+    _favorites = [];
+    notifyListeners();
+  }
 }
