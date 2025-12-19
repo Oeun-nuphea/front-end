@@ -78,34 +78,67 @@ class ProductCard extends StatelessWidget {
               ),
 
               // Positioned button 8px from bottom
+              // Positioned button 8px from bottom (Updated to match design)
               Positioned(
-                bottom: 20,
-                left: 25,
-                right: 25,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        Colors.green.shade400, // solid, opaque color
-                    foregroundColor: Colors.white, // text and icon color
-                    elevation: 4, // button shadow
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8), // rounded corners
+                bottom: 12, // Adjusted for card layout
+                left: 12,
+                right: 12,
+                child: Container(
+                  height: 45, // Slightly shorter for the card
+                  decoration: BoxDecoration(
+                    // The specific orange gradient from your image
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFF57F20), Color(0xFFF06505)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                    // The colored glow shadow
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFF06505).withOpacity(0.35),
+                        blurRadius: 10,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () {
+                        cartProvider.addToCart(product);
+                        Flushbar(
+                          message: '${product.title} added to cart',
+                          duration: const Duration(seconds: 2),
+                          flushbarPosition: FlushbarPosition.TOP,
+                          backgroundColor: Colors.green.shade700,
+                          margin: const EdgeInsets.all(8),
+                          borderRadius: BorderRadius.circular(8),
+                        ).show(context);
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          // Using shopping_bag to match your reference image
+                          Icon(
+                            Icons.shopping_bag,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Add to Cart',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14, // Scaled for card size
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  onPressed: () {
-                    cartProvider.addToCart(product);
-                    Flushbar(
-                      message: '${product.title} added to cart',
-                      duration: const Duration(seconds: 2),
-                      flushbarPosition: FlushbarPosition.TOP,
-                      backgroundColor: Colors.green.shade700,
-                      margin: const EdgeInsets.all(8),
-                      borderRadius: BorderRadius.circular(8),
-                    ).show(context);
-                  },
-                  icon: const Icon(Icons.add_shopping_cart),
-                  label: const Text('Add to Cart'),
                 ),
               ),
             ],

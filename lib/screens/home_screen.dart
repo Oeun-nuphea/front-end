@@ -68,10 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: SvgPicture.asset(
-              'assets/logo.svg',
-              height: 44,
-            ),
+            child: SvgPicture.asset('assets/logo.svg', height: 44),
           ),
         ],
       ),
@@ -91,8 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) =>
-                            DetailScreen(product: products[index]),
+                        builder: (_) => DetailScreen(product: products[index]),
                       ),
                     );
                   },
@@ -104,6 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: _selectedIndex,
         onTap: _onNavTap,
         unselectedItemColor: Colors.black,
+        selectedItemColor:Color(0xFFF57F20),
         items: [
           const BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
@@ -133,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             label: 'Cart',
           ),
-          
+
           BottomNavigationBarItem(
             icon: Stack(
               children: [

@@ -64,8 +64,7 @@ class DetailScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               product.title,
-              style: const TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
@@ -78,34 +77,66 @@ class DetailScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 24),
-            Center(
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  cartProvider.addToCart(product);
-                  Flushbar(
-                    message: '${product.title} added to cart',
-                    duration: const Duration(seconds: 2),
-                    flushbarPosition: FlushbarPosition.TOP,
-                    margin: const EdgeInsets.all(8),
-                    borderRadius: BorderRadius.circular(8),
-                    backgroundColor: Colors.green.shade700,
-                  ).show(context);
-                },
-                icon: const Icon(Icons.add_shopping_cart),
-                label: const Text('Add to Cart'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green.shade700,
-                  foregroundColor: Colors.white,
-                  elevation: 4,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 44, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+            
+            // --- START NEW BUTTON CODE ---
+            Container(
+              height: 55,
+              width: double.infinity, // Stretch full width
+              decoration: BoxDecoration(
+                // The orange gradient styling
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFF57F20), Color(0xFFF06505)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(12),
+                // The colored "glow" shadow
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFF06505).withOpacity(0.4),
+                    blurRadius: 15,
+                    offset: const Offset(0, 8),
                   ),
-                  textStyle: const TextStyle(fontSize: 18),
+                ],
+              ),
+              // Material and InkWell provide the ripple effect on tap
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    // Your original logic here
+                    cartProvider.addToCart(product);
+                    Flushbar(
+                      message: '${product.title} added to cart',
+                      duration: const Duration(seconds: 2),
+                      flushbarPosition: FlushbarPosition.TOP,
+                      margin: const EdgeInsets.all(8),
+                      borderRadius: BorderRadius.circular(8),
+                      backgroundColor: Colors.green.shade700,
+                    ).show(context);
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      // Changed icon to shopping_bag to match image
+                      Icon(Icons.shopping_bag, color: Colors.white, size: 22),
+                      SizedBox(width: 10),
+                      Text(
+                        'Add to Cart',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+            // --- END NEW BUTTON CODE ---
+            const SizedBox(height: 20), // Extra padding at bottom
           ],
         ),
       ),

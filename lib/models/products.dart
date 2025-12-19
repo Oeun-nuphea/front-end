@@ -5,6 +5,7 @@ class Product {
   final double price;
   final String image;
   bool isFavorite; // new property
+  int quantity; // <-- new
 
   Product({
     required this.id,
@@ -13,6 +14,7 @@ class Product {
     required this.price,
     required this.image,
     this.isFavorite = false, // default false
+    this.quantity = 1,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {

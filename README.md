@@ -47,6 +47,7 @@ store/
 │   ├── screens/
 │   │   ├── home_screen.dart       <-- UPDATED with favorite tab
 │   │   ├── detail_screen.dart
+│   │   ├── checkout_screen.dart
 │   │   ├── cart_screen.dart
 │   │   ├── login_screen.dart
 │   │   ├── signup_screen.dart
