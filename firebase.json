@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"store-app-phea","appId":"1:188738142896:android:af4af2c83ffc0002baf175","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"store-app-phea","configurations":{"android":"1:188738142896:android:af4af2c83ffc0002baf175","ios":"1:188738142896:ios:506a253ad57ed173baf175"}}}}}}

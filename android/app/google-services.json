@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "188738142896",
+    "project_id": "store-app-phea",
+    "storage_bucket": "store-app-phea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:188738142896:android:af4af2c83ffc0002baf175",
+        "android_client_info": {
+          "package_name": "com.example.store"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC13iRxaOj-5oyHHvWj1fwpVaLpFG-kQsw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

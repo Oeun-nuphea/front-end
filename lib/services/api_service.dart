@@ -1,17 +1,29 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/products.dart';
 
 class ApiService {
-  static const String baseUrl = 'https://fakestoreapi.com';
+  // Get an instance of the Firestore database
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   Future<List<Product>> fetchProducts() async {
-    final response = await http.get(Uri.parse('$baseUrl/products'));
-    if (response.statusCode == 200) {
-      List jsonList = jsonDecode(response.body);
-      return jsonList.map((e) => Product.fromJson(e)).toList();
-    } else {
-      throw Exception('Failed to load products');
+    try {
+      // 1. Reference the 'products' collection in Firebase
+      // .get() retrieves all documents in that collection
+      final QuerySnapshot snapshot = await _db.collection('products').get();
+
+      // 2. Map each document into your Product model
+      // We pass doc.data() (the fields) and doc.id (the unique document ID)
+      return snapshot.docs.map((doc) {
+        return Product.fromFirestore(
+          doc.data() as Map<String, dynamic>, 
+          doc.id,
+        );
+      }).toList();
+      
+    } catch (e) {
+      // Real-world apps should handle specific errors (e.g., permission denied)
+      // debugPrint('Error fetching products from Firebase: $e');
+      return [];
     }
   }
 }

@@ -26,25 +26,49 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    ApiService().fetchProducts().then((value) {
-      setState(() {
-        products = value;
-        loading = false;
-      });
-    });
+    _loadInitialData();
+  }
+
+  // 1. Unified Data Loading (Products + Favorites)
+  Future<void> _loadInitialData() async {
+    try {
+      // Fetch user favorites from Firebase immediately
+      Future.microtask(() =>
+          Provider.of<FavoriteProvider>(context, listen: false).fetchFavorites());
+
+      // Fetch product catalog from Firestore
+      final data = await ApiService().fetchProducts();
+      if (mounted) {
+        setState(() {
+          products = data;
+          loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => loading = false);
+      debugPrint("Init Error: $e");
+    }
   }
 
   void _onNavTap(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    if (index == _selectedIndex) return;
 
-    if (index == 1) {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()));
-    } else if (index == 2) {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => const FavoritesScreen()));
-    } else if (index == 3) {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
+    setState(() => _selectedIndex = index);
+
+    // Navigation logic based on index
+    switch (index) {
+      case 1:
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()))
+            .then((_) => setState(() => _selectedIndex = 0));
+        break;
+      case 2:
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const FavoritesScreen()))
+            .then((_) => setState(() => _selectedIndex = 0));
+        break;
+      case 3:
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileScreen()))
+            .then((_) => setState(() => _selectedIndex = 0));
+        break;
     }
   }
 
@@ -54,13 +78,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final favProvider = Provider.of<FavoriteProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8F5), // Light background from HTML
+      backgroundColor: const Color(0xFFF8F8F5), // Artisanal Light Grey
       body: loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0F172A)))
           : SafeArea(
               child: CustomScrollView(
+                physics: const BouncingScrollPhysics(),
                 slivers: [
-                  // 1. DISCOVER HEADER SECTION
+                  // --- 1. APP BAR / HEADER ---
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
@@ -70,11 +95,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Icon(Icons.menu, size: 28),
-                              CircleAvatar(
-                                radius: 20,
-                                backgroundColor: Colors.grey[200],
-                                backgroundImage: const NetworkImage("https://i.pravatar.cc/150"),
+                              const Icon(Icons.notes_rounded, size: 28, color: Color(0xFF0F172A)),
+                              Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 2),
+                                ),
+                                child: const CircleAvatar(
+                                  radius: 20,
+                                  backgroundImage: NetworkImage("https://i.pravatar.cc/150"),
+                                ),
                               ),
                             ],
                           ),
@@ -82,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const Text(
                             "Discover",
                             style: TextStyle(
-                              fontSize: 32,
+                              fontSize: 34,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -1,
                               color: Color(0xFF0F172A),
@@ -93,19 +123,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  // 2. SEARCH BAR
+                  // --- 2. SEARCH BAR ---
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       child: TextField(
                         decoration: InputDecoration(
-                          hintText: "Search furniture, audio, etc...",
-                          prefixIcon: const Icon(Icons.search, size: 20),
-                          suffixIcon: const Icon(Icons.tune, size: 20),
+                          hintText: "Search for furniture...",
+                          hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B)),
+                          suffixIcon: const Icon(Icons.tune_rounded, color: Color(0xFF0F172A)),
                           filled: true,
                           fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 16),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(20),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -113,133 +145,124 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
-                  // 3. ASYMMETRICAL STAGGERED GRID
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                    sliver: SliverMasonryGrid.count(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 24,
-                      crossAxisSpacing: 16,
-                      itemBuilder: (context, index) {
-                        // ACHIEVING THE OFFSET:
-                        // Left Column (even) = 0 padding
-                        // Right Column (odd) = 45px top padding to push it down
-                        return Padding(
-                          padding: EdgeInsets.only(top: index.isOdd ? 45.0 : 0.0),
-                          child: ProductCard(
-                            product: products[index],
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DetailScreen(product: products[index]),
+                  // --- 3. PRODUCT GRID ---
+                  products.isEmpty
+                      ? const SliverFillRemaining(
+                          child: Center(child: Text("No products found in Firestore.")),
+                        )
+                      : SliverPadding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          sliver: SliverMasonryGrid.count(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 24,
+                            crossAxisSpacing: 16,
+                            itemBuilder: (context, index) {
+                              final product = products[index];
+                              // OFFSET STAGGER LOGIC
+                              return Padding(
+                                padding: EdgeInsets.only(top: index.isOdd ? 45.0 : 0.0),
+                                child: ProductCard(
+                                  product: product,
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => DetailScreen(product: product),
+                                      ),
+                                    );
+                                  },
                                 ),
                               );
                             },
+                            childCount: products.length,
                           ),
-                        );
-                      },
-                      childCount: products.length,
-                    ),
-                  ),
-                  
-                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                        ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 120)),
                 ],
               ),
             ),
       
-      // KEPT EXACTLY AS PER YOUR ORIGINAL CODE
-      bottomNavigationBar: Container(
-        // Adding a slight border top for that "real-world" polished feel
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: Colors.black.withOpacity(0.05), width: 1)),
-        ),
-        child: BottomNavigationBar(
-          type: BottomNavigationBarType.fixed,
-          currentIndex: _selectedIndex,
-          onTap: _onNavTap,
-          showSelectedLabels: false,   // Modern clean look
-          showUnselectedLabels: false, // Modern clean look
-          backgroundColor: Colors.white,
-          unselectedItemColor: const Color(0xFF94A3B8), // Slate 400
-          selectedItemColor: const Color(0xFF0F172A),   // Slate 900 (Consistency)
-          elevation: 0,
-          items: [
-            // Home
-            BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 0 ? Icons.home_filled : Icons.home_outlined),
-              label: 'Home',
-            ),
-            
-            // Cart
-            BottomNavigationBarItem(
-              icon: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(_selectedIndex == 1 ? Icons.shopping_bag : Icons.shopping_bag_outlined),
-                  if (cartProvider.cartItems.isNotEmpty)
-                    Positioned(
-                      right: -4,
-                      top: -4,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF4F425), // Neon Yellow Consistency
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '${cartProvider.cartItems.length}',
-                          style: const TextStyle(
-                            color: Colors.black, // High contrast on yellow
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              label: 'Cart',
-            ),
+      // --- 4. BOTTOM NAVIGATION BAR ---
+      bottomNavigationBar: _buildBottomNav(cartProvider, favProvider),
+    );
+  }
 
-            // Favorites
-            BottomNavigationBarItem(
-              icon: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(_selectedIndex == 2 ? Icons.favorite : Icons.favorite_border),
-                  if (favProvider.favorites.isNotEmpty)
-                    Positioned(
-                      right: -4,
-                      top: -4,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF0F172A), // Dark dot for favorites
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '${favProvider.favorites.length}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              label: 'Favorites',
-            ),
-
-            // Profile
-            BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 3 ? Icons.person_2 : Icons.person_2_outlined),
-              label: 'Profile',
-            ),
-          ],
-        ),
+  Widget _buildBottomNav(CartProvider cart, FavoriteProvider fav) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Colors.black.withOpacity(0.05), width: 1)),
+      ),
+      child: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _selectedIndex,
+        onTap: _onNavTap,
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
+        backgroundColor: Colors.white,
+        unselectedItemColor: const Color(0xFF94A3B8), // Slate 400
+        selectedItemColor: const Color(0xFF0F172A),   // Slate 900
+        elevation: 0,
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home_filled),
+            label: 'Home',
+          ),
+          _buildNavItem(
+            icon: Icons.shopping_bag_outlined, 
+            count: cart.cartItems.length, 
+            badgeColor: const Color(0xFFF4F425), // Neon Yellow
+            label: 'Cart'
+          ),
+          _buildNavItem(
+            icon: Icons.favorite_outline, 
+            count: fav.favorites.length, 
+            badgeColor: const Color(0xFF0F172A), // Slate 900
+            label: 'Favs'
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.person_2_outlined),
+            label: 'Profile',
+          ),
+        ],
       ),
     );
   }
+
+  BottomNavigationBarItem _buildNavItem({
+    required IconData icon, 
+    required int count, 
+    required Color badgeColor, 
+    required String label
+  }) {
+    return BottomNavigationBarItem(
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(icon),
+          if (count > 0)
+            Positioned(
+              right: -4,
+              top: -4,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: badgeColor, shape: BoxShape.circle),
+                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    color: badgeColor == const Color(0xFFF4F425) ? Colors.black : Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+        ],
+      ),
+      label: label,
+    );
+  }
 }
+

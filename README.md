@@ -54,7 +54,14 @@ store/
 │   │   ├── profile_screen.dart
 │   │   └── favorites_screen.dart  <-- NEW
 │   ├── widgets/
+│   │   ├── cart_item.dart
 │   │   └── product_card.dart      <-- UPDATED with favorite button
+│   ├── theme/
+│   │   ├── colors.dart
+│   │   └── not yet.dart     
 ├── pubspec.yaml
 └── README.md
 
+oeunnuphea@gmail.com
+!123Phea
+flutter run -d chrome
