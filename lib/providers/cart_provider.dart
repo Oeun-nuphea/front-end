@@ -34,21 +34,21 @@ class CartProvider extends ChangeNotifier {
   }
 
   // Decrease quantity for a product (remove if quantity becomes 0)
+  // Decrease quantity for a product (STOP at 1)
   void decreaseQuantity(Product product) {
     final index = _cartItems.indexWhere((p) => p.id == product.id);
     if (index >= 0) {
+      // Only decrease if it's greater than 1
       if (_cartItems[index].quantity > 1) {
         _cartItems[index].quantity -= 1;
-      } else {
-        _cartItems.removeAt(index);
+        notifyListeners();
       }
-      notifyListeners();
+      // Do nothing if quantity is 1 (user must use trash icon)
     }
   }
 
   // Total items count (optional)
-  int get totalItems =>
-      _cartItems.fold(0, (sum, item) => sum + item.quantity);
+  int get totalItems => _cartItems.fold(0, (sum, item) => sum + item.quantity);
 
   // Total price considering quantity
   double get totalPrice =>

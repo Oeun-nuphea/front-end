@@ -14,129 +14,162 @@ class DetailScreen extends StatelessWidget {
     final cartProvider = Provider.of<CartProvider>(context);
 
     return Scaffold(
+      // 1. Updated Background to Artisanal Light Grey
+      backgroundColor: const Color(0xFFF8F8F5),
       appBar: AppBar(
-        title: Text(
-          product.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF0F172A), size: 20),
+          onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          Stack(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.shopping_cart),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CartScreen()),
-                  );
-                },
-              ),
-              if (cartProvider.cartItems.isNotEmpty)
-                Positioned(
-                  right: 6,
-                  top: 6,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '${cartProvider.cartItems.length}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.shopping_bag_outlined, color: Color(0xFF0F172A)),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen())),
+                ),
+                if (cartProvider.cartItems.isNotEmpty)
+                  Positioned(
+                    right: 8,
+                    top: 10,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF0F172A), // Dark dot instead of red for "premium" feel
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '${cartProvider.cartItems.length}',
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(child: Image.network(product.image, height: 250)),
-            const SizedBox(height: 16),
-            Text(
-              product.title,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '\$${product.price.toStringAsFixed(2)}',
-              style: const TextStyle(fontSize: 20, color: Colors.green),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              product.description,
-              style: const TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 24),
-            
-            // --- START NEW BUTTON CODE ---
+            // 2. IMAGE SECTION WITH MATTE BACKGROUND
             Container(
-              height: 55,
-              width: double.infinity, // Stretch full width
+              width: double.infinity,
+              height: 350,
+              margin: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                // The orange gradient styling
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFF57F20), Color(0xFFF06505)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                // The colored "glow" shadow
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFF06505).withOpacity(0.4),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+                color: const Color(0xFFF2F2F2), // Light matte grey
+                borderRadius: BorderRadius.circular(32),
               ),
-              // Material and InkWell provide the ripple effect on tap
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () {
-                    // Your original logic here
-                    cartProvider.addToCart(product);
-                    Flushbar(
-                      message: '${product.title} added to cart',
-                      duration: const Duration(seconds: 2),
-                      flushbarPosition: FlushbarPosition.TOP,
-                      margin: const EdgeInsets.all(8),
-                      borderRadius: BorderRadius.circular(8),
-                      backgroundColor: Colors.green.shade700,
-                    ).show(context);
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      // Changed icon to shopping_bag to match image
-                      Icon(Icons.shopping_bag, color: Colors.white, size: 22),
-                      SizedBox(width: 10),
-                      Text(
-                        'Add to Cart',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+              child: Hero(
+                tag: product.id,
+                child: Padding(
+                  padding: const EdgeInsets.all(30.0),
+                  child: Image.network(product.image, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 3. TITLE & PRICE
+                  Text(
+                    product.title,
+                    style: const TextStyle(
+                      fontSize: 26, 
+                      fontWeight: FontWeight.w800, 
+                      color: Color(0xFF0F172A),
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '\$${product.price.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 22, 
+                      fontWeight: FontWeight.w600, 
+                      color: Color(0xFF64748B) // Slate 500
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // DESCRIPTION
+                  const Text(
+                    "Description",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    product.description,
+                    style: const TextStyle(
+                      fontSize: 15, 
+                      height: 1.5, 
+                      color: Color(0xFF64748B)
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+
+                  // 4. NEON YELLOW ADD TO CART BUTTON
+                  Container(
+                    height: 65,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F425), // Primary Neon Yellow
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFF4F425).withOpacity(0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () {
+                          cartProvider.addToCart(product);
+                          Flushbar(
+                            message: 'Added to your bag',
+                            duration: const Duration(seconds: 2),
+                            flushbarPosition: FlushbarPosition.TOP,
+                            margin: const EdgeInsets.all(20),
+                            borderRadius: BorderRadius.circular(15),
+                            backgroundColor: const Color(0xFF0F172A), // Dark snackbar
+                          ).show(context);
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            Icon(Icons.shopping_bag_rounded, color: Colors.black, size: 22),
+                            SizedBox(width: 12),
+                            Text(
+                              'Add to Cart',
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 40),
+                ],
               ),
             ),
-            // --- END NEW BUTTON CODE ---
-            const SizedBox(height: 20), // Extra padding at bottom
           ],
         ),
       ),

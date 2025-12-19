@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'login_screen.dart';
-import 'package:another_flushbar/flushbar.dart'; // <-- add this
+import 'package:another_flushbar/flushbar.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -21,72 +21,64 @@ class _SignupScreenState extends State<SignupScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
+      // 1. Consistent Artisanal Background
+      backgroundColor: const Color(0xFFF8F8F5),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // Icon branding
+                const Icon(Icons.person_add_rounded, size: 64, color: Color(0xFF0F172A)),
+                const SizedBox(height: 32),
+                
+                // 2. Headings
                 const Text(
                   'Create Account',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: 32, 
+                    fontWeight: FontWeight.w800, 
+                    color: Color(0xFF0F172A),
+                    letterSpacing: -1,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Sign up to get started',
-                  style: TextStyle(color: Colors.grey),
+                  'Join our curated collection today',
+                  style: TextStyle(color: Color(0xFF64748B), fontSize: 16),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 48),
 
-                TextField(
+                // Reusable Text Fields
+                _buildTextField(
                   controller: emailController,
-                  decoration: InputDecoration(
-                    hintText: 'Email',
-                    filled: true,
-                    fillColor: const Color(0xFFF1F3F6),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
+                  hint: 'Email Address',
+                  icon: Icons.email_outlined,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
-                TextField(
+                _buildTextField(
                   controller: passwordController,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    hintText: 'Password',
-                    filled: true,
-                    fillColor: const Color(0xFFF1F3F6),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
+                  hint: 'Password',
+                  icon: Icons.lock_outline,
+                  isPassword: true,
                 ),
-                const SizedBox(height: 24),
+                
+                const SizedBox(height: 40),
 
+                // 3. Neon Yellow Sign Up Button
                 SizedBox(
-                  height: 52,
+                  height: 60,
+                  width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFF4F425), // Neon Yellow
+                      foregroundColor: Colors.black,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     onPressed: loading
@@ -100,46 +92,52 @@ class _SignupScreenState extends State<SignupScreen> {
                             setState(() => loading = false);
 
                             if (success) {
-                              Flushbar(
-                                message: 'Account created! Please login',
-                                duration: const Duration(seconds: 2),
-                                flushbarPosition:
-                                    FlushbarPosition.TOP, // shows at the top
-                                margin: const EdgeInsets.all(8),
-                                borderRadius: BorderRadius.circular(8),
-                              ).show(context);
-
+                              _showStatusSnackbar(
+                                context, 
+                                'Account created! Please login', 
+                                isError: false
+                              );
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => const LoginScreen(),
-                                ),
+                                MaterialPageRoute(builder: (_) => const LoginScreen()),
                               );
                             } else {
-                              Flushbar(
-                                message: 'Email is already exist',
-                                duration: const Duration(seconds: 2),
-                                flushbarPosition: FlushbarPosition.TOP,
-                                margin: const EdgeInsets.all(8),
-                                borderRadius: BorderRadius.circular(8),
-                              ).show(context);
+                              _showStatusSnackbar(
+                                context, 
+                                'Email already exists', 
+                                isError: true
+                              );
                             }
                           },
                     child: loading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('Sign Up', style: TextStyle(fontSize: 16)),
+                        ? const CircularProgressIndicator(color: Colors.black)
+                        : const Text(
+                            'Create Account', 
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)
+                          ),
                   ),
                 ),
 
-                const SizedBox(height: 20),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginScreen()),
-                    );
-                  },
-                  child: const Text('Already have an account? Login'),
+                const SizedBox(height: 24),
+                
+                // Login Link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text("Already have an account?", style: TextStyle(color: Color(0xFF64748B))),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (_) => const LoginScreen()),
+                        );
+                      },
+                      child: const Text(
+                        'Sign In',
+                        style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -147,5 +145,48 @@ class _SignupScreenState extends State<SignupScreen> {
         ),
       ),
     );
+  }
+
+  // Consistent UI for text fields
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    bool isPassword = false,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: isPassword,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 20),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFFF1F5F9), width: 1),
+        ),
+      ),
+    );
+  }
+
+  void _showStatusSnackbar(BuildContext context, String message, {required bool isError}) {
+    Flushbar(
+      messageText: Text(
+        message,
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        textAlign: TextAlign.center,
+      ),
+      duration: const Duration(seconds: 3),
+      flushbarPosition: FlushbarPosition.TOP,
+      margin: const EdgeInsets.all(20),
+      borderRadius: BorderRadius.circular(16),
+      backgroundColor: isError ? const Color(0xFF0F172A) : Colors.green.shade800,
+    ).show(context);
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:another_flushbar/flushbar.dart'; // <-- add this
+import 'package:another_flushbar/flushbar.dart';
 import '../providers/auth_provider.dart';
 import 'login_screen.dart';
 
@@ -10,49 +10,57 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthProvider>(context);
-    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      // 1. Consistent Artisanal Background
+      backgroundColor: const Color(0xFFF8F8F5),
       appBar: AppBar(
-        title: const Text('Account'),
+        title: const Text(
+          'Account',
+          style: TextStyle(
+            color: Color(0xFF0F172A), 
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5
+          ),
+        ),
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.transparent,
-        foregroundColor: Colors.black87,
+        iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
       ),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            const SizedBox(height: 30),
 
             // --- Profile Header Section ---
-            _buildProfileHeader(auth, theme),
+            _buildProfileHeader(auth),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 40),
 
             // --- Actions/Settings Section ---
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    "Account Settings",
+                    "ACCOUNT SETTINGS",
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF64748B), // Slate 500
+                      letterSpacing: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   _buildMenuTile(
-                    icon: Icons.person_outline,
+                    icon: Icons.person_outline_rounded,
                     title: "Edit Profile",
                     onTap: () => _showEditNameDialog(context, auth),
                   ),
                   _buildMenuTile(
-                    icon: Icons.logout,
+                    icon: Icons.logout_rounded,
                     title: "Logout",
                     textColor: Colors.redAccent,
                     iconColor: Colors.redAccent,
@@ -67,60 +75,65 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // Header Widget with Avatar, Name, and Email
-  Widget _buildProfileHeader(AuthProvider auth, ThemeData theme) {
+  Widget _buildProfileHeader(AuthProvider auth) {
     return Column(
       children: [
+        // 2. Updated Avatar Style with soft shadow
         Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 4),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 10,
-                spreadRadius: 2,
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
               )
             ],
           ),
-          child: const CircleAvatar(
-            radius: 50,
-            backgroundColor: Colors.blueAccent,
-            child: Icon(Icons.person, size: 50, color: Colors.white),
+          child: CircleAvatar(
+            radius: 55,
+            backgroundColor: const Color(0xFFF2F2F2), // Matte grey background
+            child: const Icon(Icons.person_rounded, size: 55, color: Color(0xFF0F172A)),
           ),
         ),
-        const SizedBox(height: 16),
-        // Name
+        const SizedBox(height: 20),
         Text(
           auth.name ?? auth.email?.split('@')[0] ?? "User",
           style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF0F172A),
           ),
         ),
         const SizedBox(height: 4),
-        // Email
         Text(
           auth.email ?? "user@example.com",
           style: const TextStyle(
-            fontSize: 16,
-            color: Colors.grey,
+            fontSize: 15,
+            color: Color(0xFF64748B),
           ),
         ),
-        const SizedBox(height: 8),
-        const Text(
-          "Premium Member",
-          style: TextStyle(
-            color: Colors.blueAccent,
-            fontWeight: FontWeight.w600,
+        const SizedBox(height: 12),
+        // 3. Premium Tag using Neon Yellow
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF4F425),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Text(
+            "PREMIUM MEMBER",
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 11,
+              fontWeight: FontWeight.w900,
+            ),
           ),
         ),
       ],
     );
   }
 
-  // Reusable Menu Tile for Settings
   Widget _buildMenuTile({
     required IconData icon,
     required String title,
@@ -132,39 +145,57 @@ class ProfileScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20), // "rounded-2xl" feel
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          )
+        ],
       ),
       child: ListTile(
-        leading: Icon(icon, color: iconColor ?? Colors.blueGrey),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+        leading: Icon(icon, color: iconColor ?? const Color(0xFF0F172A)),
         title: Text(
           title,
           style: TextStyle(
-            fontWeight: FontWeight.w500,
-            color: textColor ?? Colors.black87,
+            fontWeight: FontWeight.w700,
+            color: textColor ?? const Color(0xFF0F172A),
           ),
         ),
-        trailing: const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
+        trailing: const Icon(Icons.chevron_right_rounded, size: 22, color: Color(0xFF94A3B8)),
         onTap: onTap,
       ),
     );
   }
 
-  // Dialog to edit user name
   void _showEditNameDialog(BuildContext context, AuthProvider authProvider) {
     final controller = TextEditingController(text: authProvider.name ?? "");
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Edit Name"),
+        backgroundColor: const Color(0xFFF8F8F5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text("Edit Name", style: TextStyle(fontWeight: FontWeight.w800)),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(labelText: "Name"),
+          decoration: InputDecoration(
+            labelText: "Full Name",
+            labelStyle: const TextStyle(color: Color(0xFF64748B)),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel"),
+            child: const Text("Cancel", style: TextStyle(color: Color(0xFF64748B))),
           ),
           ElevatedButton(
             onPressed: () {
@@ -173,35 +204,38 @@ class ProfileScreen extends StatelessWidget {
                 authProvider.updateName(newName);
                 Navigator.pop(context);
 
-                // ===== Show top message =====
                 Flushbar(
                   message: "Profile updated successfully!",
                   duration: const Duration(seconds: 2),
                   flushbarPosition: FlushbarPosition.TOP,
-                  margin: const EdgeInsets.all(8),
-                  borderRadius: BorderRadius.circular(8),
-                  backgroundColor: Color.fromRGBO(0, 128, 0, 1),
+                  margin: const EdgeInsets.all(20),
+                  borderRadius: BorderRadius.circular(16),
+                  backgroundColor: const Color(0xFF0F172A),
                 ).show(context);
               }
             },
-            child: const Text("Save"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFF4F425),
+              foregroundColor: Colors.black,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: const Text("Save Changes", style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
     );
   }
 
-  // Logout action
   void _handleLogout(BuildContext context, AuthProvider authProvider) {
     authProvider.logout();
-
-    // Optional: show top message on logout
+    
     Flushbar(
       message: "Logged out successfully!",
       duration: const Duration(seconds: 2),
       flushbarPosition: FlushbarPosition.TOP,
-      margin: const EdgeInsets.all(8),
-      borderRadius: BorderRadius.circular(8),
+      margin: const EdgeInsets.all(20),
+      borderRadius: BorderRadius.circular(16),
+      backgroundColor: const Color(0xFF0F172A),
     ).show(context);
 
     Navigator.pushAndRemoveUntil(

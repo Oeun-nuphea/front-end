@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/products.dart';
+import '../providers/cart_provider.dart';
 import '../providers/favorite_provider.dart';
-import '../providers/cart_provider.dart'; // for add cart in home
-import 'package:another_flushbar/flushbar.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -18,132 +17,117 @@ class ProductCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Card(
-        margin: const EdgeInsets.all(8),
-        elevation: 4,
-        shadowColor: Colors.grey.withOpacity(0.5),
-        child: SizedBox(
-          height: 250, // set fixed height for example
-          child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. IMAGE CONTAINER (The Rounded Box)
+          Stack(
+            clipBehavior: Clip.none, // Allows the add button to pop out slightly
             children: [
-              // Main content column
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Stack(
-                      children: [
-                        Image.network(
-                          product.image,
-                          height: 100,
-                          fit: BoxFit.contain,
-                          width: double.infinity,
-                        ),
-                        Positioned(
-                          top: 4,
-                          right: 4,
-                          child: IconButton(
-                            icon: Icon(
-                              product.isFavorite
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              color: product.isFavorite
-                                  ? Colors.red
-                                  : Colors.grey,
-                            ),
-                            onPressed: () {
-                              favProvider.toggleFavorite(product);
-                            },
-                          ),
-                        ),
-                      ],
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2F2F2), // Light matte grey
+                  borderRadius: BorderRadius.circular(28), // Very round
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Image.network(
+                      product.image,
+                      fit: BoxFit.contain,
+                      height: 160, // Adjust based on your grid height
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      product.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '\$${product.price.toStringAsFixed(2)}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    // leave extra space to push the button to the bottom
-                    const SizedBox(height: 48),
-                  ],
+                  ),
                 ),
               ),
 
-              // Positioned button 8px from bottom
-              // Positioned button 8px from bottom (Updated to match design)
+              // // "New" or Discount Tag
+              // if (product.isNew) // Assuming you have an isNew property
+              //   Positioned(
+              //     top: 12,
+              //     left: 12,
+              //     child: Container(
+              //       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              //       decoration: BoxDecoration(
+              //         color: const Color(0xFFE2F463), // Lime Green tag
+              //         borderRadius: BorderRadius.circular(12),
+              //       ),
+              //       child: const Text(
+              //         'New',
+              //         style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+              //       ),
+              //     ),
+              //   ),
+
+              // Floating Favorite Circle
               Positioned(
-                bottom: 12, // Adjusted for card layout
-                left: 12,
+                top: 12,
                 right: 12,
-                child: Container(
-                  height: 45, // Slightly shorter for the card
-                  decoration: BoxDecoration(
-                    // The specific orange gradient from your image
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFF57F20), Color(0xFFF06505)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                child: GestureDetector(
+                  onTap: () => favProvider.toggleFavorite(product),
+                  child: CircleAvatar(
+                    radius: 18,
+                    backgroundColor: Colors.white.withOpacity(0.9),
+                    child: Icon(
+                      product.isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: Colors.black,
+                      size: 18,
                     ),
-                    borderRadius: BorderRadius.circular(10),
-                    // The colored glow shadow
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFF06505).withOpacity(0.35),
-                        blurRadius: 10,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
                   ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () {
-                        cartProvider.addToCart(product);
-                        Flushbar(
-                          message: '${product.title} added to cart',
-                          duration: const Duration(seconds: 2),
-                          flushbarPosition: FlushbarPosition.TOP,
-                          backgroundColor: Colors.green.shade700,
-                          margin: const EdgeInsets.all(8),
-                          borderRadius: BorderRadius.circular(8),
-                        ).show(context);
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          // Using shopping_bag to match your reference image
-                          Icon(
-                            Icons.shopping_bag,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            'Add to Cart',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14, // Scaled for card size
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                ),
+              ),
+
+              // Floating Add Button (Neon Yellow)
+              Positioned(
+                bottom: -8, // Slightly offset from the container
+                right: 8,
+                child: GestureDetector(
+                  onTap: () => cartProvider.addToCart(product),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF4F425), // Your Primary Neon Yellow
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))
+                      ],
                     ),
+                    child: const Icon(Icons.add, color: Colors.black, size: 20),
                   ),
                 ),
               ),
             ],
           ),
-        ),
+
+          // 2. TEXT DETAILS (Outside the box)
+          Padding(
+            padding: const EdgeInsets.only(top: 16, left: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F172A), // text-slate-900
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '\$${product.price.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF64748B), // text-slate-500
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

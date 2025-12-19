@@ -10,133 +10,207 @@ class CheckoutScreen extends StatelessWidget {
     final cartProvider = Provider.of<CartProvider>(context);
 
     double subtotal = cartProvider.totalPrice;
-    double taxRate = 0.08; // 8%
+    double taxRate = 0.08;
     double taxAmount = subtotal * taxRate;
     double totalToPay = subtotal + taxAmount;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      // 1. Updated Background to Artisanal Light Grey
+      backgroundColor: const Color(0xFFF8F8F5),
       appBar: AppBar(
-        title: const Text('Checkout', style: TextStyle(color: Colors.black)),
-        backgroundColor: Colors.white,
+        title: const Text(
+          'Checkout',
+          style: TextStyle(
+            color: Color(0xFF0F172A), 
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
+        iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
       ),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    "Order Items (${cartProvider.totalItems})",
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Review Order",
+                        style: TextStyle(
+                          fontSize: 22, 
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A)
+                        ),
+                      ),
+                      // 2. Updated Badge to use Primary Neon Yellow
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF4F425), // Neon Yellow
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          "${cartProvider.cartItems.length} Items",
+                          style: const TextStyle(
+                            color: Color(0xFF0F172A), 
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  // List of items with quantity
-                  ...cartProvider.cartItems.map((item) => _buildOrderItem(item)).toList(),
+                  const SizedBox(height: 24),
+                  ...cartProvider.cartItems.map((item) => _buildModernOrderItem(item)).toList(),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
           ),
-          _buildPaymentSummary(subtotal, taxAmount, totalToPay, context),
+          _buildAttractiveSummary(subtotal, taxAmount, totalToPay, context),
         ],
       ),
     );
   }
 
-  Widget _buildOrderItem(item) {
+  Widget _buildModernOrderItem(item) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(10),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24), // Large radius to match HTML
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          )
+        ],
       ),
       child: Row(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.network(item.image, width: 60, height: 60, fit: BoxFit.cover),
+          Container(
+            height: 80,
+            width: 80,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF2F2F2), // Light matte grey for images
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Image.network(item.image, fit: BoxFit.contain),
+              ),
+            ),
           ),
-          const SizedBox(width: 15),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                const Text("Default Style / Size", style: TextStyle(color: Colors.grey, fontSize: 12)),
-                const SizedBox(height: 5),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("x${item.quantity}", style: const TextStyle(fontWeight: FontWeight.w500)),
-                    Text("\$${(item.price * item.quantity).toStringAsFixed(2)}",
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ],
-                )
+                Text(
+                  item.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold, 
+                    fontSize: 16,
+                    color: Color(0xFF0F172A)
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  "Qty: ${item.quantity}",
+                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
+                ),
               ],
             ),
-          )
+          ),
+          Text(
+            "\$${(item.price * item.quantity).toStringAsFixed(2)}",
+            style: const TextStyle(
+              fontWeight: FontWeight.w800, 
+              fontSize: 17,
+              color: Color(0xFF0F172A)
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildPaymentSummary(double subtotal, double tax, double total, BuildContext context) {
+  Widget _buildAttractiveSummary(double subtotal, double tax, double total, BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+      padding: const EdgeInsets.fromLTRB(24, 32, 24, 40),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -5))],
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(35)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 25,
+            offset: const Offset(0, -10),
+          )
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          _summaryRow("Subtotal", "\$${subtotal.toStringAsFixed(2)}"),
+          _summaryRow("Tax (8%)", "\$${tax.toStringAsFixed(2)}"),
+          _summaryRow("Shipping", "FREE", isGreen: true),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Divider(color: Color(0xFFF1F5F9), thickness: 2), // Slate 100 divider
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Total to pay", style: TextStyle(fontSize: 16, color: Colors.grey)),
-              Text("\$${total.toStringAsFixed(2)}", style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              const Text("Grand Total", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(
+                "\$${total.toStringAsFixed(2)}",
+                style: const TextStyle(
+                  fontSize: 28, 
+                  fontWeight: FontWeight.w900, 
+                  color: Color(0xFF0F172A) // Changed from orange to Slate 900
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 30),
+          // 3. Updated Confirm Order Button to Primary Neon Yellow
           SizedBox(
             width: double.infinity,
-            height: 55,
+            height: 64,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange[800],
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                backgroundColor: const Color(0xFFF4F425), // Neon Yellow
+                foregroundColor: Colors.black, // High contrast text
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                elevation: 0,
               ),
               onPressed: () {
-                // Place order or navigate to payment
+                // Success logic
               },
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("Place Order", style: TextStyle(fontSize: 18, color: Colors.white)),
-                  SizedBox(width: 10),
-                  Icon(Icons.arrow_forward, color: Colors.white),
+                  Text("Confirm Order", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  SizedBox(width: 12),
+                  Icon(Icons.arrow_forward_rounded, color: Colors.black),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          _summaryRow("Subtotal", "\$${subtotal.toStringAsFixed(2)}"),
-          _summaryRow("Shipping", "Free", isGreen: true),
-          _summaryRow("Tax (8%)", "\$${tax.toStringAsFixed(2)}"),
-          const Divider(height: 30),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text("Total", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              Text("\$${total.toStringAsFixed(2)}",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.orange[800])),
-            ],
           ),
         ],
       ),
@@ -145,17 +219,19 @@ class CheckoutScreen extends StatelessWidget {
 
   Widget _summaryRow(String label, String value, {bool isGreen = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.brown, fontSize: 15)),
-          Text(value,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: isGreen ? Colors.green : Colors.black,
-                fontSize: 15,
-              )),
+          Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 15, fontWeight: FontWeight.w500)),
+          Text(
+            value,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+              color: isGreen ? Colors.green[600] : const Color(0xFF0F172A),
+            ),
+          ),
         ],
       ),
     );
