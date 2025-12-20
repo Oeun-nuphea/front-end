@@ -8,7 +8,6 @@ class CartItemWidget extends StatelessWidget {
   final String image;
   final int quantity;
   final String docId;
-  // 1. Add these required callbacks
   final VoidCallback onIncrease;
   final VoidCallback onDecrease;
 
@@ -22,6 +21,52 @@ class CartItemWidget extends StatelessWidget {
     required this.onIncrease,
     required this.onDecrease,
   });
+
+  // --- CONFIRMATION DIALOG FUNCTION ---
+  Future<void> _showDeleteDialog(BuildContext context) async {
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text("Remove from Bag?", 
+          style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+        content: Text("Are you sure you want to remove '$title' from your cart?",
+          style: const TextStyle(color: Color(0xFF64748B))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Keep it", style: TextStyle(color: Color(0xFF64748B))),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () async {
+              Navigator.pop(context); // Close dialog
+              await FirebaseFirestore.instance.collection('carts').doc(docId).delete();
+              
+              if (context.mounted) {
+                Flushbar(
+                  message: "Item removed",
+                  duration: const Duration(seconds: 2),
+                  borderRadius: BorderRadius.circular(12),
+                  margin: const EdgeInsets.all(15),
+                  backgroundColor: const Color(0xFF0F172A),
+                  flushbarPosition: FlushbarPosition.TOP,
+                  animationDuration: const Duration(milliseconds: 500),
+                ).show(context);
+              }
+            },
+            child: const Text("Remove", style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,24 +137,13 @@ class CartItemWidget extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // DELETE BUTTON
+                // 1. FIXED: Now triggers the confirmation dialog instead of instant delete
                 IconButton(
-                  onPressed: () async {
-                    await FirebaseFirestore.instance.collection('carts').doc(docId).delete();
-                    if (context.mounted) {
-                      Flushbar(
-                        message: "Removed from bag",
-                        duration: const Duration(seconds: 2),
-                        borderRadius: BorderRadius.circular(12),
-                        margin: const EdgeInsets.all(10),
-                        backgroundColor: const Color(0xFF0F172A),
-                      ).show(context);
-                    }
-                  },
+                  onPressed: () => _showDeleteDialog(context),
                   icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                 ),
 
-                // --- NEW QUANTITY CONTROLS ---
+                // --- QUANTITY CONTROLS ---
                 Container(
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8F8F5),
@@ -118,12 +152,12 @@ class CartItemWidget extends StatelessWidget {
                   child: Row(
                     children: [
                       IconButton(
-                        // 2. Logic: If quantity is 1, disable the button
-                        onPressed: quantity > 1 ? onDecrease : null,
+                        // 2. FIXED: If quantity is 1, minus triggers the delete dialog
+                        onPressed: quantity > 1 ? onDecrease : () => _showDeleteDialog(context),
                         icon: Icon(
                           Icons.remove_circle_outline,
                           size: 20,
-                          color: quantity > 1 ? const Color(0xFF0F172A) : Colors.grey[300],
+                          color: const Color(0xFF0F172A), 
                         ),
                       ),
                       Text(

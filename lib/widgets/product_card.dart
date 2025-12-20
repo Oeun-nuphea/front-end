@@ -1,3 +1,4 @@
+import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/products.dart';
@@ -26,12 +27,12 @@ class ProductCard extends StatelessWidget {
         children: [
           // 1. IMAGE CONTAINER
           Stack(
-            clipBehavior: Clip.none, 
+            clipBehavior: Clip.none,
             children: [
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F2F2), 
+                  color: const Color(0xFFF2F2F2),
                   borderRadius: BorderRadius.circular(28),
                 ),
                 child: ClipRRect(
@@ -43,8 +44,11 @@ class ProductCard extends StatelessWidget {
                       fit: BoxFit.contain,
                       height: 160,
                       // Handle potential web image errors
-                      errorBuilder: (context, error, stackTrace) => 
-                        const Icon(Icons.broken_image, size: 50, color: Colors.grey),
+                      errorBuilder: (context, error, stackTrace) => const Icon(
+                        Icons.broken_image,
+                        size: 50,
+                        color: Colors.grey,
+                      ),
                     ),
                   ),
                 ),
@@ -61,7 +65,9 @@ class ProductCard extends StatelessWidget {
                     backgroundColor: Colors.white.withOpacity(0.9),
                     child: Icon(
                       // UPDATED: Use the provider's state, not the model's state
-                      isProductFavorited ? Icons.favorite : Icons.favorite_border,
+                      isProductFavorited
+                          ? Icons.favorite
+                          : Icons.favorite_border,
                       color: isProductFavorited ? Colors.red : Colors.black,
                       size: 18,
                     ),
@@ -76,14 +82,15 @@ class ProductCard extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () {
                     cartProvider.addToCart(product);
-                    // Optional: Show a small snackbar when added
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("${product.title} added to cart"),
-                        duration: const Duration(seconds: 1),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
+                    // Flushbar
+                    Flushbar(
+                      message: "${product.title} added to cart",
+                      duration: const Duration(seconds: 1),
+                      margin: const EdgeInsets.all(8),
+                      borderRadius: BorderRadius.circular(10),
+                      flushbarPosition: FlushbarPosition.TOP,
+                      animationDuration: const Duration(milliseconds: 500),
+                    )..show(context);
                   },
                   child: Container(
                     padding: const EdgeInsets.all(10),
@@ -91,7 +98,11 @@ class ProductCard extends StatelessWidget {
                       color: Color(0xFFF4F425),
                       shape: BoxShape.circle,
                       boxShadow: [
-                        BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 8,
+                          offset: Offset(0, 4),
+                        ),
                       ],
                     ),
                     child: const Icon(Icons.add, color: Colors.black, size: 20),
