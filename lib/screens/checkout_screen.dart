@@ -17,9 +17,9 @@ class CheckoutScreen extends StatelessWidget {
         title: const Text(
           'Checkout',
           style: TextStyle(
-            color: Color(0xFF0F172A), 
+            color: Color(0xFF0F172A),
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.5
+            letterSpacing: -0.5,
           ),
         ),
         centerTitle: true,
@@ -43,14 +43,14 @@ class CheckoutScreen extends StatelessWidget {
           }
 
           final cartDocs = snapshot.data!.docs;
-          
+
           // Calculate Totals
           double subtotal = 0;
           for (var doc in cartDocs) {
             final data = doc.data() as Map<String, dynamic>;
             subtotal += (data['price'] ?? 0) * (data['quantity'] ?? 1);
           }
-          
+
           double taxAmount = subtotal * 0.08;
           double totalToPay = subtotal + taxAmount;
 
@@ -58,7 +58,10 @@ class CheckoutScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -68,13 +71,16 @@ class CheckoutScreen extends StatelessWidget {
                           const Text(
                             "Review Order",
                             style: TextStyle(
-                              fontSize: 22, 
+                              fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A)
+                              color: Color(0xFF0F172A),
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF4F425),
                               borderRadius: BorderRadius.circular(12),
@@ -82,9 +88,9 @@ class CheckoutScreen extends StatelessWidget {
                             child: Text(
                               "${cartDocs.length} Items",
                               style: const TextStyle(
-                                color: Color(0xFF0F172A), 
+                                color: Color(0xFF0F172A),
                                 fontWeight: FontWeight.bold,
-                                fontSize: 12
+                                fontSize: 12,
                               ),
                             ),
                           ),
@@ -121,7 +127,7 @@ class CheckoutScreen extends StatelessWidget {
             color: Colors.black.withOpacity(0.04),
             blurRadius: 15,
             offset: const Offset(0, 5),
-          )
+          ),
         ],
       ),
       child: Row(
@@ -149,9 +155,9 @@ class CheckoutScreen extends StatelessWidget {
                 Text(
                   item['title'] ?? 'Product',
                   style: const TextStyle(
-                    fontWeight: FontWeight.bold, 
+                    fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: Color(0xFF0F172A)
+                    color: Color(0xFF0F172A),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -159,7 +165,10 @@ class CheckoutScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   "Qty: ${item['quantity']}",
-                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
+                  style: const TextStyle(
+                    color: Color(0xFF64748B),
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),
@@ -167,9 +176,9 @@ class CheckoutScreen extends StatelessWidget {
           Text(
             "\$${((item['price'] ?? 0) * (item['quantity'] ?? 1)).toStringAsFixed(2)}",
             style: const TextStyle(
-              fontWeight: FontWeight.w800, 
+              fontWeight: FontWeight.w800,
               fontSize: 17,
-              color: Color(0xFF0F172A)
+              color: Color(0xFF0F172A),
             ),
           ),
         ],
@@ -177,7 +186,12 @@ class CheckoutScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAttractiveSummary(double subtotal, double tax, double total, BuildContext context) {
+  Widget _buildAttractiveSummary(
+    double subtotal,
+    double tax,
+    double total,
+    BuildContext context,
+  ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 40),
       decoration: BoxDecoration(
@@ -188,7 +202,7 @@ class CheckoutScreen extends StatelessWidget {
             color: Colors.black.withOpacity(0.06),
             blurRadius: 25,
             offset: const Offset(0, -10),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -204,13 +218,16 @@ class CheckoutScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text("Grand Total", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text(
+                "Grand Total",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
               Text(
                 "\$${total.toStringAsFixed(2)}",
                 style: const TextStyle(
-                  fontSize: 28, 
-                  fontWeight: FontWeight.w900, 
-                  color: Color(0xFF0F172A)
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF0F172A),
                 ),
               ),
             ],
@@ -223,36 +240,66 @@ class CheckoutScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF4F425),
                 foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
                 elevation: 0,
               ),
               onPressed: () async {
                 // CLEAR THE CART IN FIREBASE AFTER ORDER
-                await Provider.of<CartProvider>(context, listen: false).clearCart();
-                
+                await Provider.of<CartProvider>(
+                  context,
+                  listen: false,
+                ).clearCart();
+
                 if (context.mounted) {
                   showDialog(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: const Text("Success!"),
-                      content: const Text("Your order has been placed."),
+                      backgroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      title: const Text(
+                        "Success!",
+                        style: TextStyle(
+                          color: Colors.green,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      content: const Text(
+                        "Your order has been placed.",
+                        style: TextStyle(color: Colors.black87, fontSize: 16),
+                      ),
                       actions: [
                         TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.black,
+                            backgroundColor: Colors.yellowAccent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                          ),
                           onPressed: () {
-                            Navigator.pop(context); // Close dialog
-                            Navigator.pop(context); // Go back to Home
-                          }, 
-                          child: const Text("OK")
-                        )
+                            Navigator.pop(context);
+                            Navigator.pop(context);
+                          },
+                          child: const Text("OK"),
+                        ),
                       ],
-                    )
+                    ),
                   );
                 }
               },
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("Confirm Order", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Text(
+                    "Confirm Order",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
                   SizedBox(width: 12),
                   Icon(Icons.arrow_forward_rounded, color: Colors.black),
                 ],
@@ -270,7 +317,14 @@ class CheckoutScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Color(0xFF64748B), fontSize: 15, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF64748B),
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           Text(
             value,
             style: TextStyle(
