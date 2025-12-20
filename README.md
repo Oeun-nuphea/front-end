@@ -22,7 +22,7 @@ flutter pub get
 # Run project
 flutter run
 
-
+```
 store/
 ├── android/
 ├── ios/
@@ -53,7 +53,9 @@ store/
 │   │   ├── home_screen.dart       <-- UPDATED with favorite tab
 │   │   ├── detail_screen.dart
 │   │   ├── checkout_screen.dart
+│   │   ├── confirm_checkout_screen.dart
 │   │   ├── cart_screen.dart
+│   │   ├── payment_screen.dart
 │   │   ├── login_screen.dart
 │   │   ├── signup_screen.dart
 │   │   ├── profile_screen.dart
@@ -67,6 +69,7 @@ store/
 ├── pubspec.yaml
 └── README.md
 
+```
 oeunnuphea@gmail.com
 xxx@gmail.com
 x@gmail.com
