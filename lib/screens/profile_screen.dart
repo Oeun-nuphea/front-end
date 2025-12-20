@@ -92,15 +92,11 @@ class ProfileScreen extends StatelessWidget {
             radius: 55,
             backgroundColor: const Color(0xFFF2F2F2),
             // Handled the NetworkImage exception with a fallback
-            backgroundImage: const NetworkImage("https://i.pravatar.cc/150"),
+            backgroundImage: const AssetImage("assets/profile.png"),
             onBackgroundImageError: (exception, stackTrace) {
               debugPrint("Profile image load failed: $exception");
             },
-            child: const Icon(
-              Icons.person_rounded,
-              size: 55,
-              color: Color(0xFF0F172A),
-            ),
+            
           ),
         ),
         const SizedBox(height: 20),
@@ -117,23 +113,23 @@ class ProfileScreen extends StatelessWidget {
           auth.email ?? "user@example.com",
           style: const TextStyle(fontSize: 15, color: Color(0xFF64748B)),
         ),
-        const SizedBox(height: 12),
-        // Badge
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF4F425), // Your Neon Yellow
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Text(
-            "PREMIUM MEMBER",
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
+        // const SizedBox(height: 12),
+        // // Badge
+        // Container(
+        //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        //   decoration: BoxDecoration(
+        //     color: const Color(0xFFF4F425), // Your Neon Yellow
+        //     borderRadius: BorderRadius.circular(8),
+        //   ),
+        //   child: const Text(
+        //     "PREMIUM MEMBER",
+        //     style: TextStyle(
+        //       color: Colors.black,
+        //       fontSize: 11,
+        //       fontWeight: FontWeight.w900,
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }

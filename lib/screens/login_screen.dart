@@ -4,6 +4,7 @@ import '../providers/auth_provider.dart';
 import 'home_screen.dart';
 import 'signup_screen.dart';
 import 'package:another_flushbar/flushbar.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -22,8 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final authProvider = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      // 1. Artisanal Background Color
-      backgroundColor: const Color(0xFFF8F8F5),
+      backgroundColor: const Color(0xFFF8F8F5), // Artisanal Light Grey
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -31,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // LOGO OR ICON SECTION
+                // --- LOGO ---
                 const Icon(
                   Icons.shopping_bag_rounded,
                   size: 64,
@@ -39,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 32),
 
-                // 2. TYPOGRAPHY
+                // --- HEADER ---
                 const Text(
                   'Sign In',
                   style: TextStyle(
@@ -56,15 +56,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 48),
 
-                // EMAIL FIELD
+                // --- TEXT FIELDS ---
                 _buildTextField(
                   controller: emailController,
                   hint: 'Email Address',
                   icon: Icons.email_outlined,
                 ),
                 const SizedBox(height: 20),
-
-                // PASSWORD FIELD
                 _buildTextField(
                   controller: passwordController,
                   hint: 'Password',
@@ -76,7 +74,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      // Handle password reset logic here
+                    },
                     child: const Text(
                       'Forgot Password?',
                       style: TextStyle(
@@ -88,7 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 32),
 
-                // 3. NEON YELLOW LOGIN BUTTON
+                // --- SIGN IN BUTTON ---
                 SizedBox(
                   height: 60,
                   width: double.infinity,
@@ -112,12 +112,14 @@ class _LoginScreenState extends State<LoginScreen> {
                             setState(() => loading = false);
 
                             if (success) {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const HomeScreen(),
-                                ),
-                              );
+                              if (mounted) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const HomeScreen(),
+                                  ),
+                                );
+                              }
                             } else {
                               _showErrorSnackbar(context);
                             }
@@ -136,7 +138,83 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 24),
 
-                // SIGNUP LINK
+                // --- OR DIVIDER ---
+                Row(
+                  children: [
+                    Expanded(
+                      child: Divider(color: Colors.black.withOpacity(0.05)),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        "OR",
+                        style: TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Divider(color: Colors.black.withOpacity(0.05)),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                // --- GOOGLE BUTTON ---
+                SizedBox(
+                  height: 60,
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.black,
+                      side: const BorderSide(color: Color(0xFFE2E8F0)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: SvgPicture.asset(
+                      'assets/google_logo.svg',
+                      height: 24, 
+                      width: 24,
+                    ),
+                    label: const Text(
+                      'Sign in with Google',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: loading
+                        ? null
+                        : () async {
+                            setState(() => loading = true);
+                            // Corrected method name to match your AuthProvider
+                            final success = await authProvider
+                                .loginWithGoogle();
+                            setState(() => loading = false);
+
+                            if (success) {
+                              if (mounted) {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const HomeScreen(),
+                                  ),
+                                );
+                              }
+                            } else {
+                              _showErrorSnackbar(context);
+                            }
+                          },
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // --- SIGNUP LINK ---
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -171,7 +249,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // REUSABLE MODERN TEXT FIELD
+  // --- REUSABLE TEXT FIELD WITH UPDATED UX BORDERS ---
   Widget _buildTextField({
     required TextEditingController controller,
     required String hint,
@@ -181,42 +259,43 @@ class _LoginScreenState extends State<LoginScreen> {
     return TextField(
       controller: controller,
       obscureText: isPassword,
-      // Change cursor color to match your theme
-      cursorColor: const Color.fromARGB(255, 42, 42, 15),
+      cursorColor: const Color(0xFF0F172A),
       decoration: InputDecoration(
         hintText: hint,
         prefixIcon: Icon(icon, color: const Color(0xFF64748B), size: 20),
         filled: true,
         fillColor: Colors.white,
+        hoverColor: const Color(0xFFF1F5F9), // Better feedback for Web
         hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
         contentPadding: const EdgeInsets.symmetric(
           vertical: 20,
           horizontal: 20,
         ),
-        // 1. DEFAULT BORDER (Slightly visible)
+
+        // Default Border (Visible on light grey background)
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0x14FFFF00), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFFE2E8F0), width: 1.5),
         ),
-        // 2. FOCUS BORDER (When user clicks/touches it)
+
+        // Focus Border (Dark theme feedback)
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF0F172A), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFF0F172A), width: 2),
         ),
-        // 3. ERROR BORDER (Optional)
+
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: Colors.red, width: 1),
         ),
-        // This ensures the box is visible on hover for Web
-        hoverColor: const Color(0xFFF1F5F9), 
       ),
     );
   }
+
   void _showErrorSnackbar(BuildContext context) {
     Flushbar(
       messageText: const Text(
-        'Authentication failed. Please try again.',
+        'Authentication failed. Please check your credentials.',
         style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         textAlign: TextAlign.center,
       ),
@@ -224,7 +303,7 @@ class _LoginScreenState extends State<LoginScreen> {
       flushbarPosition: FlushbarPosition.TOP,
       margin: const EdgeInsets.all(20),
       borderRadius: BorderRadius.circular(16),
-      backgroundColor: const Color(0xFF0F172A), // Slate 900 for modern look
+      backgroundColor: const Color(0xFF0F172A),
     ).show(context);
   }
 }
