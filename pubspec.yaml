@@ -21,7 +21,8 @@ dependencies:
   firebase_auth: any
   google_sign_in: ^6.2.1
   flutter_svg: ^2.0.10+1
-
+  khqr_sdk: ^1.1.0
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

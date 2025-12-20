@@ -3,6 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
+import '../widgets/khqr_view.dart';
+import 'payment_screen.dart'; // <--- CHANGE 1: Import the new payment screen
+import 'package:cloud_firestore/cloud_firestore.dart'; // Needed for QueryDocumentSnapshot
 
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key});
@@ -28,7 +31,6 @@ class CheckoutScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
       ),
       body: StreamBuilder<QuerySnapshot>(
-        // Fetch real-time data from Firebase for this user
         stream: FirebaseFirestore.instance
             .collection('carts')
             .where('userId', isEqualTo: uid)
@@ -44,7 +46,6 @@ class CheckoutScreen extends StatelessWidget {
 
           final cartDocs = snapshot.data!.docs;
 
-          // Calculate Totals
           double subtotal = 0;
           for (var doc in cartDocs) {
             final data = doc.data() as Map<String, dynamic>;
@@ -97,7 +98,6 @@ class CheckoutScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      // Map the Firebase documents to UI items
                       ...cartDocs.map((doc) {
                         final data = doc.data() as Map<String, dynamic>;
                         return _buildModernOrderItem(data);
@@ -107,7 +107,14 @@ class CheckoutScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              _buildAttractiveSummary(subtotal, taxAmount, totalToPay, context),
+              // Passing cartDocs here so the button knows what to send to the next screen
+              _buildAttractiveSummary(
+                subtotal,
+                taxAmount,
+                totalToPay,
+                context,
+                cartDocs,
+              ),
             ],
           );
         },
@@ -115,6 +122,7 @@ class CheckoutScreen extends StatelessWidget {
     );
   }
 
+  // (Keeping _buildModernOrderItem exactly the same as yours)
   Widget _buildModernOrderItem(Map<String, dynamic> item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -191,6 +199,8 @@ class CheckoutScreen extends StatelessWidget {
     double tax,
     double total,
     BuildContext context,
+    List<QueryDocumentSnapshot>
+    cartDocs, // <--- CHANGE 2: Added parameter to receive items
   ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 40),
@@ -245,53 +255,16 @@ class CheckoutScreen extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              onPressed: () async {
-                // CLEAR THE CART IN FIREBASE AFTER ORDER
-                await Provider.of<CartProvider>(
+              onPressed: () {
+                Navigator.push(
                   context,
-                  listen: false,
-                ).clearCart();
-
-                if (context.mounted) {
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      backgroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      title: const Text(
-                        "Success!",
-                        style: TextStyle(
-                          color: Colors.green,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      content: const Text(
-                        "Your order has been placed.",
-                        style: TextStyle(color: Colors.black87, fontSize: 16),
-                      ),
-                      actions: [
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.black,
-                            backgroundColor: Colors.yellowAccent,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                          ),
-                          onPressed: () {
-                            Navigator.pop(context);
-                            Navigator.pop(context);
-                          },
-                          child: const Text("OK"),
-                        ),
-                      ],
+                  MaterialPageRoute(
+                    builder: (context) => PaymentScreen(
+                      totalAmount: total, // Use 'total' here because that is the name of the parameter in this function
+                      cartDocs: cartDocs,
                     ),
-                  );
-                }
+                  ),
+                );
               },
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -311,6 +284,7 @@ class CheckoutScreen extends StatelessWidget {
     );
   }
 
+  // (Keeping _summaryRow exactly the same as yours)
   Widget _summaryRow(String label, String value, {bool isGreen = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
