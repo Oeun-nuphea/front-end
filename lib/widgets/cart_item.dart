@@ -114,7 +114,7 @@ class CartItemWidget extends StatelessWidget {
                         ),
                       ),
                       const Text(
-                        "Artisanal Collection",
+                        "Scam Collection",
                         style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
                       ),
                       const SizedBox(height: 8),
