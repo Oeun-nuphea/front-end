@@ -302,44 +302,44 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  BottomNavigationBarItem _buildNavItem({
-    required IconData icon,
-    required int count,
-    required Color badgeColor,
-    required String label,
-  }) {
-    return BottomNavigationBarItem(
-      icon: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Icon(icon),
-          if (count > 0)
-            Positioned(
-              right: -4,
-              top: -4,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: badgeColor,
-                  shape: BoxShape.circle,
-                ),
-                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                child: Text(
-                  '$count',
-                  style: TextStyle(
-                    color: badgeColor == const Color(0xFFF4F425)
-                        ? Colors.black
-                        : Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-        ],
-      ),
-      label: label,
-    );
-  }
+  // BottomNavigationBarItem _buildNavItem({
+  //   required IconData icon,
+  //   required int count,
+  //   required Color badgeColor,
+  //   required String label,
+  // }) {
+  //   return BottomNavigationBarItem(
+  //     icon: Stack(
+  //       clipBehavior: Clip.none,
+  //       children: [
+  //         Icon(icon),
+  //         if (count > 0)
+  //           Positioned(
+  //             right: -4,
+  //             top: -4,
+  //             child: Container(
+  //               padding: const EdgeInsets.all(4),
+  //               decoration: BoxDecoration(
+  //                 color: badgeColor,
+  //                 shape: BoxShape.circle,
+  //               ),
+  //               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+  //               child: Text(
+  //                 '$count',
+  //                 style: TextStyle(
+  //                   color: badgeColor == const Color(0xFFF4F425)
+  //                       ? Colors.black
+  //                       : Colors.white,
+  //                   fontSize: 10,
+  //                   fontWeight: FontWeight.bold,
+  //                 ),
+  //                 textAlign: TextAlign.center,
+  //               ),
+  //             ),
+  //           ),
+  //       ],
+  //     ),
+  //     label: label,
+  //   );
+  // }
 }

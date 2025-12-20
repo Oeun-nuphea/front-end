@@ -20,7 +20,6 @@ class CartScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
       ),
       body: StreamBuilder<QuerySnapshot>(
-        // Only fetch items for the specific user ID
         stream: FirebaseFirestore.instance
             .collection('carts')
             .where('userId', isEqualTo: uid)
@@ -43,13 +42,31 @@ class CartScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(20.0),
                   itemCount: cartDocs.length,
                   itemBuilder: (context, index) {
-                    final data = cartDocs[index].data() as Map<String, dynamic>;
+                    final doc = cartDocs[index];
+                    final data = doc.data() as Map<String, dynamic>;
+                    
                     return CartItemWidget(
                       title: data['title'] ?? '',
                       price: (data['price'] ?? 0).toDouble(),
                       image: data['image'] ?? '',
                       quantity: data['quantity'] ?? 1,
-                      docId: cartDocs[index].id, // Pass ID for deletion
+                      docId: doc.id,
+                      // --- INCREASE LOGIC ---
+                      onIncrease: () {
+                        FirebaseFirestore.instance
+                            .collection('carts')
+                            .doc(doc.id)
+                            .update({'quantity': FieldValue.increment(1)});
+                      },
+                      // --- DECREASE LOGIC ---
+                      onDecrease: () {
+                        if ((data['quantity'] ?? 1) > 1) {
+                          FirebaseFirestore.instance
+                              .collection('carts')
+                              .doc(doc.id)
+                              .update({'quantity': FieldValue.increment(-1)});
+                        }
+                      },
                     );
                   },
                 ),
@@ -74,6 +91,7 @@ class CartScreen extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, -5))],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

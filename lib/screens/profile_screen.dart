@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:another_flushbar/flushbar.dart';
 
 // 1. Corrected Imports
-import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
+// import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import '../providers/auth_provider.dart';
 import '../providers/favorite_provider.dart';
 import 'login_screen.dart';
