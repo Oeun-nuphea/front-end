@@ -1,11 +1,12 @@
 class Product {
-  final String id; // Changed from int to String for Firebase compatibility
+  final String id;
   final String title;
   final String description;
   final double price;
   final String image;
   bool isFavorite;
   int quantity;
+  final bool isPopular; // <-- ADD THIS LINE
 
   Product({
     required this.id,
@@ -15,33 +16,21 @@ class Product {
     required this.image,
     this.isFavorite = false,
     this.quantity = 1,
+    this.isPopular = false, // <-- ADD THIS LINE
   });
 
-  // Keep this for backward compatibility if you still use Fake Store API
-  factory Product.fromJson(Map<String, dynamic> json) {
-    return Product(
-      id: json['id'].toString(), // Ensure ID is a string
-      title: json['title'],
-      description: json['description'],
-      price: (json['price'] as num).toDouble(),
-      image: json['image'],
-    );
-  }
-
-  // --- NEW: FACTORY FOR FIREBASE ---
   factory Product.fromFirestore(Map<String, dynamic> data, String documentId) {
     return Product(
-      id: documentId, // Firebase uses the Document ID
+      id: documentId,
       title: data['title'] ?? '',
       description: data['description'] ?? '',
-      // Firestore numbers can be int or double, 'as num' handles both safely
       price: (data['price'] as num?)?.toDouble() ?? 0.0,
       image: data['image'] ?? '',
       isFavorite: data['isFavorite'] ?? false,
+      isPopular: data['isPopular'] ?? false, // <-- ADD THIS LINE
     );
   }
 
-  // --- NEW: CONVERT TO FIREBASE FORMAT ---
   Map<String, dynamic> toFirestore() {
     return {
       'title': title,
@@ -49,8 +38,7 @@ class Product {
       'price': price,
       'image': image,
       'isFavorite': isFavorite,
-      // Note: we usually don't store quantity in the product catalog, 
-      // only in the User's Cart collection.
+      'isPopular': isPopular, // <-- ADD THIS LINE
     };
   }
 }

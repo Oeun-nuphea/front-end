@@ -24,6 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Product> products = [];
   bool loading = true;
   int _selectedIndex = 0;
+  bool _showOnlyPopular = false;
 
   @override
   void initState() {
@@ -89,6 +90,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final cartProvider = Provider.of<CartProvider>(context);
     final favProvider = Provider.of<FavoriteProvider>(context);
 
+    // 2. FILTER THE LIST LOCALLY BASED ON THE BUTTON
+    final List<Product> displayedProducts = _showOnlyPopular
+        ? products.where((p) => p.isPopular).toList()
+        : products;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8F8F5), // Artisanal Light Grey
       body: loading
@@ -106,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                         const SizedBox(height: 24),
+                          const SizedBox(height: 24),
                           const Text(
                             "Scam shop",
                             style: TextStyle(
@@ -154,11 +160,39 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
+                  // --- 3. NEW: POPULAR FILTER CHIPS ---
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          _buildFilterChip(
+                            label: "All Items",
+                            isSelected: !_showOnlyPopular,
+                            onTap: () =>
+                                setState(() => _showOnlyPopular = false),
+                          ),
+                          const SizedBox(width: 12),
+                          _buildFilterChip(
+                            label: "Popular",
+                            isSelected: _showOnlyPopular,
+                            onTap: () =>
+                                setState(() => _showOnlyPopular = true),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   // --- 3. PRODUCT GRID ---
-                  products.isEmpty
+                  // --- 3. PRODUCT GRID ---
+                  displayedProducts
+                          .isEmpty // 1. Check the filtered list
                       ? const SliverFillRemaining(
                           child: Center(
-                            child: Text("No products found in Firestore."),
+                            child: Text("No popular products found."),
                           ),
                         )
                       : SliverPadding(
@@ -171,8 +205,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             mainAxisSpacing: 24,
                             crossAxisSpacing: 16,
                             itemBuilder: (context, index) {
-                              final product = products[index];
-                              // OFFSET STAGGER LOGIC
+                              final product =
+                                  displayedProducts[index]; // 2. Use filtered list
                               return Padding(
                                 padding: EdgeInsets.only(
                                   top: index.isOdd ? 45.0 : 0.0,
@@ -191,10 +225,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               );
                             },
-                            childCount: products.length,
+                            childCount: displayedProducts
+                                .length, // 3. Use filtered length
                           ),
                         ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 120)),
                 ],
               ),
             ),
@@ -302,44 +336,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // BottomNavigationBarItem _buildNavItem({
-  //   required IconData icon,
-  //   required int count,
-  //   required Color badgeColor,
-  //   required String label,
-  // }) {
-  //   return BottomNavigationBarItem(
-  //     icon: Stack(
-  //       clipBehavior: Clip.none,
-  //       children: [
-  //         Icon(icon),
-  //         if (count > 0)
-  //           Positioned(
-  //             right: -4,
-  //             top: -4,
-  //             child: Container(
-  //               padding: const EdgeInsets.all(4),
-  //               decoration: BoxDecoration(
-  //                 color: badgeColor,
-  //                 shape: BoxShape.circle,
-  //               ),
-  //               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-  //               child: Text(
-  //                 '$count',
-  //                 style: TextStyle(
-  //                   color: badgeColor == const Color(0xFFF4F425)
-  //                       ? Colors.black
-  //                       : Colors.white,
-  //                   fontSize: 10,
-  //                   fontWeight: FontWeight.bold,
-  //                 ),
-  //                 textAlign: TextAlign.center,
-  //               ),
-  //             ),
-  //           ),
-  //       ],
-  //     ),
-  //     label: label,
-  //   );
-  // }
+  Widget _buildFilterChip({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF0F172A) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? Colors.transparent : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : const Color(0xFF64748B),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
 }
