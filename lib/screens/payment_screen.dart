@@ -22,6 +22,7 @@ class PaymentScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFF8F8F5),
       appBar: AppBar(
         title: const Text("Payment", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
