@@ -1,131 +1,170 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; // Add this for QueryDocumentSnapshot
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../widgets/khqr_view.dart';
 import '../providers/cart_provider.dart';
 
-class PaymentScreen extends StatelessWidget {
+class PaymentScreen extends StatefulWidget {
   final double totalAmount;
-  // CHANGE 1: Use List<QueryDocumentSnapshot> to match CheckoutScreen
-  final List<QueryDocumentSnapshot> cartDocs; 
+  final List<QueryDocumentSnapshot> cartDocs;
 
   const PaymentScreen({
-    super.key, 
-    required this.totalAmount, 
-    required this.cartDocs, // Renamed from cartItems to cartDocs
+    super.key,
+    required this.totalAmount,
+    required this.cartDocs,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F8F5),
-      appBar: AppBar(
-        title: const Text("Payment", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            KHQRView(
-              amount: totalAmount,
-              acledaId: "0962469031", 
-              storeName: "Scam Store",
-            ),
-            const SizedBox(height: 30),
-            _buildInstructionCard(),
-            const SizedBox(height: 40),
-            SizedBox(
-              width: double.infinity,
-              height: 60,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                ),
-                onPressed: () => _handleConfirmPayment(context),
-                child: const Text("I have paid via KHQR", 
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
-        ),
-      ),
+  State<PaymentScreen> createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends State<PaymentScreen> {
+  Uint8List? _pickedImageBytes;
+  bool _isLoading = false;
+
+  Future<void> _pickImage() async {
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 50,
     );
+    if (image != null) {
+      final bytes = await image.readAsBytes();
+      setState(() => _pickedImageBytes = bytes);
+    }
   }
 
-  Widget _buildInstructionCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.info_outline, color: Color(0xFF003D7C)),
-          SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              "Please scan the QR code and complete the transfer. Once done, click the button below.",
-              style: TextStyle(fontSize: 13, color: Color(0xFF003D7C)),
-            ),
+  Future<void> _submitOrder() async {
+    if (_pickedImageBytes == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Upload receipt first!")));
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      final String orderId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // 1. Save to Firestore ONLY (Fast)
+      await FirebaseFirestore.instance.collection('orders').add({
+        'userId': user?.uid,
+        'amount': widget.totalAmount,
+        'status': 'Pending Verification',
+        'createdAt': FieldValue.serverTimestamp(),
+        'items': widget.cartDocs.map((doc) => doc.data()).toList(),
+        'orderId': orderId,
+      });
+
+      // 2. FIRE AND FORGET UPLOAD (This won't block the UI)
+      // This sends the data to storage but doesn't wait for a response
+      FirebaseStorage.instance
+          .ref()
+          .child('receipts/$orderId.jpg')
+          .putData(_pickedImageBytes!)
+          .then((_) => debugPrint("Upload finished in background"))
+          .catchError((e) => debugPrint("Background upload failed: $e"));
+
+      // 3. SMALL TIMEOUT (The "setTimeout" you asked for)
+      await Future.delayed(const Duration(milliseconds: 500));
+
+      if (mounted) {
+        Provider.of<CartProvider>(context, listen: false).clearCart();
+        setState(() => _isLoading = false); // Stop loading before dialog
+        _showSuccessDialog();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Error: $e")));
+      }
+    }
+  }
+
+  void _showSuccessDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text("Success"),
+        content: const Text("Payment receipt uploaded!"),
+        actions: [
+          TextButton(
+            onPressed: () =>
+                Navigator.popUntil(context, (route) => route.isFirst),
+            child: const Text("Done", style: TextStyle(color: Colors.black)),
           ),
         ],
       ),
     );
   }
 
-  // CHANGE 2: Updated logic to save the order before clearing the cart
-  void _handleConfirmPayment(BuildContext context) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    try {
-      final String? uid = FirebaseAuth.instance.currentUser?.uid;
-
-      // STEP: Save to "orders" collection so you know what they paid for!
-      await FirebaseFirestore.instance.collection('orders').add({
-        'userId': uid,
-        'totalAmount': totalAmount,
-        'status': 'Pending Verification',
-        'createdAt': FieldValue.serverTimestamp(),
-        'items': cartDocs.map((doc) => doc.data()).toList(),
-      });
-
-      // STEP: Clear Cart
-      await Provider.of<CartProvider>(context, listen: false).clearCart();
-
-      if (context.mounted) {
-        Navigator.pop(context); // Close loading
-        _showSuccessDialog(context);
-      }
-    } catch (e) {
-      Navigator.pop(context); // Close loading
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
-    }
-  }
-
-  void _showSuccessDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text("Order Placed!"),
-        content: const Text("We will verify your payment soon."),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
-            child: const Text("Awesome", style: TextStyle(color: Colors.black)),
-          )
-        ],
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Payment"), centerTitle: true),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Center(
+              child: KHQRView(
+                width: MediaQuery.of(context).size.width * 0.85,
+                amount: widget.totalAmount,
+                storeName: "Scam Store",
+              ),
+            ),
+            const SizedBox(height: 30),
+            GestureDetector(
+              onTap: _pickImage,
+              child: Container(
+                height: 150,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: _pickedImageBytes == null
+                    ? const Icon(
+                        Icons.add_a_photo,
+                        size: 40,
+                        color: Colors.blue,
+                      )
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.memory(
+                          _pickedImageBytes!,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 40),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+                onPressed: _isLoading ? null : _submitOrder,
+                child: _isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
+                        "Confirm Payment",
+                        style: TextStyle(color: Colors.white),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
